@@ -17,3 +17,4 @@ openpyxl
 chardet
 whitenoise
 gunicorn
+crispy_bootstrap5
