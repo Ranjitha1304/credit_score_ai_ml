@@ -1,0 +1,216 @@
+{% extends 'base.html' %}
+
+{% block title %}Officer Analytics - Credit Score Prediction{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header">
+                    <h4 class="mb-0">
+                        <i class="fas fa-chart-bar"></i> Officer Analytics Dashboard
+                    </h4>
+                </div>
+                <div class="card-body">
+                    <div class="row mb-4">
+                        <div class="col-md-3">
+                            <div class="card text-center">
+                                <div class="card-body">
+                                    <h6>Total Applications</h6>
+                                    <h3>{{ total_apps|default:0 }}</h3>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- <div class="col-md-3">
+                            <div class="card text-center">
+                                <div class="card-body">
+                                    <h6>Approval Rate</h6>
+                                    <h3>{{ approval_rate|floatformat:1 }}%</h3>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="card text-center">
+                                <div class="card-body">
+                                    <h6>AI Predictions</h6>
+                                    <h3>{{ applications_with_predictions|default:0 }}</h3>
+                                    <small class="text-muted">out of {{ total_apps }}</small>
+                                </div>
+                            </div>
+                        </div> -->
+                        <div class="col-md-3">
+                            <div class="card text-center">
+                                <div class="card-body">
+                                    <h6>Total Loan Amount</h6>
+                                    <h3>Rs.{{ total_loan_amount|default:0 }}</h3>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h6>Application Status Distribution</h6>
+                <small class="text-muted">Submitted, Approved, and Rejected only</small>
+            </div>
+            <div class="card-body">
+                <canvas id="statusChart" height="200"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h6>Credit Score Distribution</h6>
+                <small class="text-muted">Based on AI Predictions</small>
+            </div>
+            <div class="card-body">
+                {% if applications_with_predictions > 0 %}
+                <canvas id="riskChart" height="200"></canvas>
+                {% else %}
+                <div class="text-center py-4">
+                    <i class="fas fa-chart-pie fa-3x text-muted mb-3"></i>
+                    <p class="text-muted">No AI predictions generated yet.</p>
+                    <p class="small text-muted">Predictions are generated when applications are submitted.</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+                    <div class="row mt-4">
+                        <div class="col-md-12">
+                            <div class="card">
+                                <div class="card-header">
+                                    <h6>Recent Activity</h6>
+                                </div>
+                                <div class="card-body">
+                                    <div class="table-responsive">
+                                        <table class="table table-sm">
+                                            <thead>
+                                                <tr>
+                                                    <th>Date</th>
+                                                    <th>Officer</th>
+                                                    <th>Action</th>
+                                                    <th>Application ID</th>
+                                                    <th>Loan Amount</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                {% for activity in recent_activities %}
+                                                <tr>
+                                                    <td>{{ activity.date }}</td>
+                                                    <td>{{ activity.officer }}</td>
+                                                    <td>
+                                                        <span class="badge 
+                                                            {% if activity.action == 'Approved' %}bg-success
+                                                            {% elif activity.action == 'Rejected' %}bg-danger
+                                                            {% elif activity.action == 'Under Review' %}bg-warning
+                                                            {% else %}bg-info{% endif %}">
+                                                            {{ activity.action }}
+                                                        </span>
+                                                    </td>
+                                                    <td>{{ activity.application_id }}</td>
+                                                    <td>Rs.{{ activity.loan_amount }}</td>
+                                                </tr>
+                                                {% empty %}
+                                                <tr>
+                                                    <td colspan="5" class="text-center">No recent activity</td>
+                                                </tr>
+                                                {% endfor %}
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Status Distribution Chart - Only show Submitted, Approved, Rejected
+const statusCtx = document.getElementById('statusChart').getContext('2d');
+const statusChart = new Chart(statusCtx, {
+    type: 'doughnut',
+    data: {
+        labels: ['Submitted', 'Approved', 'Rejected'],
+        datasets: [{
+            data: [
+                {{ submitted_apps|default:0 }},
+                {{ approved_apps|default:0 }},
+                {{ rejected_apps|default:0 }}
+            ],
+            backgroundColor: [
+                '#17a2b8', // submitted - teal
+                '#28a745', // approved - green
+                '#dc3545'  // rejected - red
+            ]
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+            legend: {
+                position: 'bottom'
+            }
+        }
+    }
+});
+
+// Credit Score Distribution Chart - Only create if data exists
+{% if applications_with_predictions > 0 %}
+const riskCtx = document.getElementById('riskChart').getContext('2d');
+const riskChart = new Chart(riskCtx, {
+    type: 'bar',
+    data: {
+        labels: ['Good', 'Fair', 'Poor'],
+        datasets: [{
+            label: 'Number of Applications',
+            data: [
+                {{ good_risk_apps|default:0 }},
+                {{ fair_risk_apps|default:0 }},
+                {{ poor_risk_apps|default:0 }}
+            ],
+            backgroundColor: [
+                '#28a745', // good - green
+                '#ffc107', // fair - yellow
+                '#dc3545'  // poor - red
+            ]
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        scales: {
+            y: {
+                beginAtZero: true,
+                ticks: {
+                    stepSize: 1,
+                    callback: function(value) {
+                        if (Number.isInteger(value)) {
+                            return value;
+                        }
+                    }
+                }
+            }
+        },
+        plugins: {
+            legend: {
+                display: false
+            }
+        }
+    }
+});
+{% endif %}
+</script>
+
+{% endblock %}

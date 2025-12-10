@@ -1,0 +1,234 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block title %}Apply for Loan - Credit Score Prediction{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h4 class="mb-0">
+                    <i class="fas fa-file-medical"></i> Loan Application Form
+                </h4>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-info">
+                    <i class="fas fa-info-circle"></i> Please fill in all the details accurately. Inaccurate information may lead to application rejection.
+                </div>
+                
+                <form method="post" id="applicationForm">
+                    {% csrf_token %}
+                    
+                    <div class="mb-4">
+                        <h5 class="border-bottom pb-2">
+                            <i class="fas fa-user"></i> Personal Information
+                        </h5>
+                        <div class="alert alert-warning">
+                            <i class="fas fa-lock"></i> Personal information is pre-filled from your profile and cannot be edited here.
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6">
+                                {{ form.full_name|as_crispy_field }}
+                            </div>
+                            <div class="col-md-6">
+                                {{ form.date_of_birth|as_crispy_field }}
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6">
+                                {{ form.email|as_crispy_field }}
+                            </div>
+                            <div class="col-md-6">
+                                {{ form.phone|as_crispy_field }}
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6">
+                                {{ form.marital_status|as_crispy_field }}
+                            </div>
+                            <div class="col-md-6">
+                                {{ form.education_level|as_crispy_field }}
+                                {% if form.education_level.value == 'other' %}
+                                    {{ form.other_education|as_crispy_field }}
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-12">
+                                {{ form.address|as_crispy_field }}
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <h5 class="border-bottom pb-2">
+                            <i class="fas fa-briefcase"></i> Employment Details
+                        </h5>
+                        <div class="alert alert-info">
+                            <i class="fas fa-info-circle"></i> 
+                            <strong>Your Employment Status:</strong> 
+                            <span class="badge bg-primary">{{ user.get_employment_status_display }}</span>
+                            (from your profile)
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6">
+                                {{ form.employment_status|as_crispy_field }}
+                            </div>
+                        </div>
+                        
+                        <!-- Dynamic Employment Fields based on user status -->
+                        {% if user.employment_status == 'employed' %}
+                            <div class="row">
+                                <div class="col-md-6">
+                                    {{ form.company_name|as_crispy_field }}
+                                </div>
+                                <div class="col-md-6">
+                                    {{ form.job_title|as_crispy_field }}
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    {{ form.employment_duration|as_crispy_field }}
+                                </div>
+                            </div>
+                            
+                        {% elif user.employment_status == 'self_employed' %}
+                            <div class="row">
+                                <div class="col-md-6">
+                                    {{ form.company_name|as_crispy_field }}
+                                </div>
+                                <div class="col-md-6">
+                                    {{ form.job_title|as_crispy_field }}
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    {{ form.business_type|as_crispy_field }}
+                                </div>
+                                <div class="col-md-6">
+                                    {{ form.business_duration|as_crispy_field }}
+                                </div>
+                            </div>
+                            
+                        {% elif user.employment_status == 'unemployed' %}
+                            <div class="row">
+                                <div class="col-md-6">
+                                    {{ form.unemployment_duration|as_crispy_field }}
+                                </div>
+                                <div class="col-md-6">
+                                    {{ form.income_source|as_crispy_field }}
+                                </div>
+                            </div>
+                            
+                        {% elif user.employment_status == 'retired' %}
+                            <div class="row">
+                                <div class="col-md-6">
+                                    {{ form.pension_amount|as_crispy_field }}
+                                </div>
+                                <div class="col-md-6">
+                                    {{ form.retirement_funds|as_crispy_field }}
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    {{ form.previous_occupation|as_crispy_field }}
+                                </div>
+                                <div class="col-md-6">
+                                    {{ form.years_of_service|as_crispy_field }}
+                                </div>
+                            </div>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="mb-4">
+                        <h5 class="border-bottom pb-2">
+                            <i class="fas fa-money-bill-wave"></i> Financial Information
+                        </h5>
+                        <div class="row">
+                            <div class="col-md-6">
+                                {{ form.monthly_income|as_crispy_field }}
+                            </div>
+                            <div class="col-md-6">
+                                {{ form.monthly_expenses|as_crispy_field }}
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6">
+                                {{ form.savings_balance|as_crispy_field }}
+                            </div>
+                            <div class="col-md-6">
+                                {{ form.current_debts|as_crispy_field }}
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6">
+                                {{ form.credit_card_count|as_crispy_field }}
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <h5 class="border-bottom pb-2">
+                            <i class="fas fa-history"></i> Credit History
+                        </h5>
+                        <div class="row">
+                            <div class="col-md-6">
+                                {{ form.credit_history_length|as_crispy_field }}
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6">
+                                {{ form.payment_delays|as_crispy_field }}
+                            </div>
+                            <div class="col-md-6">
+                                {{ form.default_history|as_crispy_field }}
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <h5 class="border-bottom pb-2">
+                            <i class="fas fa-hand-holding-usd"></i> Loan Details
+                        </h5>
+                        <div class="row">
+                            <div class="col-md-6">
+                                {{ form.loan_purpose|as_crispy_field }}
+                            </div>
+                            <div class="col-md-6">
+                                {{ form.loan_amount|as_crispy_field }}
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6">
+                                {{ form.loan_term|as_crispy_field }}
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="alert alert-warning">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        By submitting this application, you agree to our terms and conditions and confirm that all information provided is accurate.
+                    </div>
+                    
+                    <div class="d-flex justify-content-between">
+                        <!-- <button type="submit" name="save_draft" value="true" class="btn btn-success btn-lg">
+                            <i class="fas fa-save"></i> Save as Draft
+                        </button> -->
+                        <button type="submit" name="submit_application" value="true" class="btn btn-primary btn-lg">
+                            <i class="fas fa-paper-plane"></i> Submit Application
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.bg-light {
+    background-color: #f8f9fa !important;
+}
+</style>
+{% endblock %}

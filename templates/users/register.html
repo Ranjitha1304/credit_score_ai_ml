@@ -1,0 +1,1046 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block title %}Register - Credit Score Prediction{% endblock %}
+
+{% block extra_css %}
+<style>
+    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+
+    :root {
+        --gradient-primary: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        --gradient-secondary: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        --gradient-success: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        --shadow-lg: 0 25px 50px rgba(0, 0, 0, 0.15);
+        --shadow-md: 0 15px 35px rgba(0, 0, 0, 0.1);
+    }
+
+    body {
+        font-family: 'Poppins', sans-serif;
+        background: linear-gradient(-45deg, #ee7752, #e73c7e, #23a6d5, #23d5ab);
+        background-size: 400% 400%;
+        animation: gradientBG 15s ease infinite;
+        min-height: 100vh;
+        margin: 0;
+        padding-top: 10px;
+    }
+
+    @keyframes gradientBG {
+        0% { background-position: 0% 50%; }
+        50% { background-position: 100% 50%; }
+        100% { background-position: 0% 50%; }
+    }
+
+    .register-wrapper {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: calc(100vh - 76px);
+        padding: 20px;
+    }
+
+    .register-container {
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(10px);
+        border-radius: 25px;
+        box-shadow: var(--shadow-lg);
+        overflow: hidden;
+        max-width: 900px;
+        width: 100%;
+        position: relative;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .floating-elements {
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        pointer-events: none;
+        z-index: 0;
+    }
+
+    .floating-element {
+        position: absolute;
+        background: var(--gradient-primary);
+        border-radius: 50%;
+        opacity: 0.08;
+        animation: float 8s ease-in-out infinite;
+    }
+
+    .floating-element:nth-child(1) {
+        width: 100px;
+        height: 100px;
+        top: 10%;
+        left: 5%;
+        animation-delay: 0s;
+    }
+
+    .floating-element:nth-child(2) {
+        width: 150px;
+        height: 150px;
+        top: 60%;
+        right: 10%;
+        animation-delay: 1s;
+        background: var(--gradient-secondary);
+    }
+
+    .floating-element:nth-child(3) {
+        width: 80px;
+        height: 80px;
+        bottom: 20%;
+        left: 15%;
+        animation-delay: 2s;
+        background: var(--gradient-success);
+    }
+
+    @keyframes float {
+        0%, 100% {
+            transform: translateY(0) rotate(0deg);
+        }
+        50% {
+            transform: translateY(-30px) rotate(180deg);
+        }
+    }
+
+    .register-header {
+        text-align: center;
+        padding: 40px 40px 20px;
+        position: relative;
+        z-index: 1;
+    }
+
+    .logo-animation {
+        font-size: 2.8rem;
+        font-weight: 700;
+        background: var(--gradient-primary);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        margin-bottom: 15px;
+        animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+        0%, 100% { transform: scale(1); }
+        50% { transform: scale(1.05); }
+    }
+
+    .register-header h2 {
+        font-size: 2rem;
+        font-weight: 600;
+        color: #2d3748;
+        margin-bottom: 10px;
+        position: relative;
+        display: inline-block;
+    }
+
+    .register-header h2::after {
+        content: '';
+        position: absolute;
+        bottom: -10px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 100px;
+        height: 4px;
+        background: var(--gradient-primary);
+        border-radius: 2px;
+    }
+
+    .register-header p {
+        color: #718096;
+        font-size: 1.1rem;
+        max-width: 600px;
+        margin: 20px auto 0;
+    }
+
+    .register-content {
+        padding: 0 50px 40px;
+        position: relative;
+        z-index: 1;
+    }
+
+    .form-container {
+        background: white;
+        padding: 40px;
+        border-radius: 20px;
+        box-shadow: var(--shadow-md);
+        border: 1px solid rgba(0, 0, 0, 0.05);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .form-container::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 5px;
+        height: 100%;
+        background: var(--gradient-primary);
+    }
+
+    .form-group {
+        margin-bottom: 25px;
+        position: relative;
+        animation: slideUp 0.5s ease forwards;
+        opacity: 0;
+    }
+
+    @keyframes slideUp {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .form-group:nth-child(1) { animation-delay: 0.1s; }
+    .form-group:nth-child(2) { animation-delay: 0.2s; }
+    .form-group:nth-child(3) { animation-delay: 0.3s; }
+    .form-group:nth-child(4) { animation-delay: 0.4s; }
+    .form-group:nth-child(5) { animation-delay: 0.5s; }
+    .form-group:nth-child(6) { animation-delay: 0.6s; }
+
+    .form-label {
+        display: flex;
+        align-items: center;
+        font-weight: 600;
+        color: #2d3748;
+        margin-bottom: 10px;
+        font-size: 0.95rem;
+        transition: all 0.3s;
+    }
+
+    .form-label i {
+        width: 32px;
+        height: 32px;
+        background: var(--gradient-primary);
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        margin-right: 12px;
+        font-size: 0.9rem;
+        box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+        animation: iconFloat 3s ease-in-out infinite;
+    }
+
+    @keyframes iconFloat {
+        0%, 100% { transform: translateY(0); }
+        50% { transform: translateY(-5px); }
+    }
+
+    .form-control {
+        border: 2px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 14px 18px;
+        font-size: 1rem;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        background: #f8fafc;
+        width: 100%;
+        font-family: 'Poppins', sans-serif;
+    }
+
+    .form-control:focus {
+        border-color: #667eea;
+        box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.15);
+        background: white;
+        transform: translateY(-2px);
+    }
+
+    .form-control:hover {
+        border-color: #cbd5e0;
+        background: white;
+    }
+
+    /* Simple dropdown wrapper */
+    .select-wrapper {
+        position: relative;
+        width: 100%;
+    }
+
+    .select-wrapper select {
+        width: 100%;
+        padding-right: 40px;
+        cursor: pointer;
+    }
+
+    .select-wrapper::after {
+        content: "\f078"; /* Font Awesome chevron-down icon */
+        font-family: "Font Awesome 6 Free";
+        font-weight: 900;
+        position: absolute;
+        right: 15px;
+        top: 50%;
+        transform: translateY(-50%);
+        pointer-events: none;
+        color: #667eea;
+        font-size: 14px;
+        z-index: 2;
+    }
+
+    /* Focus state */
+    .select-wrapper:focus-within::after {
+        color: #3f51b5;
+    }
+
+    /* Ensure select looks consistent */
+    select.form-control {
+        cursor: pointer;
+        padding-right: 40px;
+    }
+
+    .form-row {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 25px;
+        margin-bottom: 25px;
+    }
+
+    @media (max-width: 768px) {
+        .form-row {
+            grid-template-columns: 1fr;
+            gap: 20px;
+        }
+        .register-wrapper {
+        padding: 0;
+    }
+    }
+
+    .password-strength {
+        margin-top: 10px;
+    }
+
+    .strength-bar {
+        height: 5px;
+        background: #e2e8f0;
+        border-radius: 3px;
+        overflow: hidden;
+        margin-bottom: 6px;
+    }
+
+    .strength-fill {
+        height: 100%;
+        width: 0%;
+        background: var(--gradient-primary);
+        border-radius: 3px;
+        transition: all 0.4s ease;
+    }
+
+    .strength-text {
+        font-size: 0.85rem;
+        color: #718096;
+        text-align: right;
+        font-weight: 500;
+    }
+
+    .submit-btn {
+        background: var(--gradient-primary);
+        border: none;
+        border-radius: 12px;
+        color: white;
+        font-weight: 600;
+        font-size: 1.1rem;
+        padding: 16px 32px;
+        width: 100%;
+        cursor: pointer;
+        transition: all 0.3s;
+        position: relative;
+        overflow: hidden;
+        margin-top: 20px;
+        letter-spacing: 0.5px;
+        box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+        font-family: 'Poppins', sans-serif;
+    }
+
+    .submit-btn:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 15px 40px rgba(102, 126, 234, 0.5);
+    }
+
+    .submit-btn:active {
+        transform: translateY(-1px);
+    }
+
+    .submit-btn::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+        transition: 0.5s;
+    }
+
+    .submit-btn:hover::before {
+        left: 100%;
+    }
+
+    .login-link {
+        text-align: center;
+        margin-top: 25px;
+        padding-top: 25px;
+        border-top: 1px solid #e2e8f0;
+    }
+
+    .login-link a {
+        color: #667eea;
+        text-decoration: none;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        transition: all 0.3s;
+        padding: 10px 20px;
+        border-radius: 10px;
+    }
+
+    .login-link a:hover {
+        background: rgba(102, 126, 234, 0.1);
+        transform: translateX(5px);
+    }
+
+    .info-badge {
+        display: flex;
+        align-items: center;
+        padding: 15px 20px;
+        background: linear-gradient(135deg, rgba(102, 126, 234, 0.08) 0%, rgba(118, 75, 162, 0.08) 100%);
+        border-radius: 12px;
+        margin-top: 15px;
+        border-left: 4px solid #667eea;
+    }
+
+    .info-badge i {
+        color: #667eea;
+        margin-right: 12px;
+        font-size: 1.2rem;
+    }
+
+    .info-badge span {
+        color: #4a5568;
+        font-size: 0.95rem;
+        line-height: 1.5;
+    }
+    
+    /* Date input styling */
+    input[type="date"] {
+        position: relative;
+    }
+    
+    input[type="date"]::-webkit-calendar-picker-indicator {
+        color: transparent;
+        background: none;
+        z-index: 1;
+    }
+    
+    input[type="date"]:before {
+        content: attr(placeholder);
+        position: absolute;
+        color: #999;
+    }
+    
+    /* Error message styling */
+    .errorlist {
+        list-style: none;
+        padding: 0;
+        margin: 5px 0 0 0;
+        color: #dc3545;
+        font-size: 0.875rem;
+    }
+    
+    .errorlist li {
+        margin: 2px 0;
+    }
+    
+    /* Invalid field styling */
+    .is-invalid {
+        border-color: #dc3545 !important;
+    }
+    
+    .is-invalid:focus {
+        box-shadow: 0 0 0 0.2rem rgba(220, 53, 69, 0.25) !important;
+    }
+    
+    /* Valid field styling */
+    .is-valid {
+        border-color: #28a745 !important;
+    }
+    
+    .is-valid:focus {
+        box-shadow: 0 0 0 0.2rem rgba(40, 167, 69, 0.25) !important;
+    }
+    
+    /* Custom arrow for date field */
+    .date-field-wrapper {
+        position: relative;
+    }
+    
+    .date-field-wrapper:after {
+        content: "📅";
+        position: absolute;
+        right: 15px;
+        top: 50%;
+        transform: translateY(-50%);
+        pointer-events: none;
+    }
+
+    @media (max-width: 768px) {
+        .register-content {
+            padding: 0 20px 30px;
+        }
+        
+        .form-container {
+            padding: 30px 20px;
+        }
+        
+        .logo-animation {
+            font-size: 2.2rem;
+        }
+        
+        .register-header {
+            padding: 30px 20px 15px;
+        }
+        
+        .register-header h2 {
+            font-size: 1.6rem;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="register-wrapper">
+    <div class="register-container">
+        <!-- Floating background elements -->
+        <div class="floating-elements">
+            <div class="floating-element"></div>
+            <div class="floating-element"></div>
+            <div class="floating-element"></div>
+        </div>
+
+        <div class="register-header">
+            <div class="logo-animation">
+                <i class="fas fa-chart-line"></i> CreditScorePro
+            </div>
+            <h2>Create Your Account</h2>
+            <p>Join our platform for intelligent credit scoring and seamless financial management</p>
+        </div>
+
+        <div class="register-content">
+<form method="post" id="registerForm" class="form-container">
+    {% csrf_token %}
+    
+    <div class="form-row">
+        <div class="form-group">
+            <label class="form-label">
+                <i class="fas fa-user"></i>
+                Username
+            </label>
+            {{ form.username }}
+            {% if form.username.errors %}
+                <div class="text-danger small mt-1">
+                    {% for error in form.username.errors %}
+                        {{ error }}
+                    {% endfor %}
+                </div>
+            {% endif %}
+            <div class="form-text text-muted small mt-1">
+                50 characters or fewer. Letters, digits and @ . + - _ only
+            </div>
+        </div>
+        
+        <div class="form-group">
+            <label class="form-label">
+                <i class="fas fa-envelope"></i>
+                Email Address
+            </label>
+            {{ form.email }}
+            {% if form.email.errors %}
+                <div class="text-danger small mt-1">
+                    {% for error in form.email.errors %}
+                        {{ error }}
+                    {% endfor %}
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="form-row">
+        <div class="form-group">
+            <label class="form-label">
+                <i class="fas fa-phone"></i>
+                Phone Number
+            </label>
+            {{ form.phone }}
+            {% if form.phone.errors %}
+                <div class="text-danger small mt-1">
+                    {% for error in form.phone.errors %}
+                        {{ error }}
+                    {% endfor %}
+                </div>
+            {% endif %}
+            <div class="form-text text-muted small mt-1">
+                10 digits, starting with 7, 8, or 9
+            </div>
+        </div>
+        
+        <div class="form-group">
+            <label class="form-label">
+                <i class="fas fa-calendar-alt"></i>
+                Date of Birth
+            </label>
+            {{ form.date_of_birth }}
+            {% if form.date_of_birth.errors %}
+                <div class="text-danger small mt-1">
+                    {% for error in form.date_of_birth.errors %}
+                        {{ error }}
+                    {% endfor %}
+                </div>
+            {% endif %}
+            <div class="form-text text-muted small mt-1">
+                Must be between 21 and 70 years
+            </div>
+        </div>
+    </div>
+
+<div class="form-group">
+    <label class="form-label">
+        <i class="fas fa-briefcase"></i>
+        Employment Status
+    </label>
+    <div class="select-wrapper">
+        {{ form.employment_status }}
+    </div>
+    {% if form.employment_status.errors %}
+        <div class="text-danger small mt-1">
+            {% for error in form.employment_status.errors %}
+                {{ error }}
+            {% endfor %}
+        </div>
+    {% endif %}
+</div>
+
+    <div class="form-row">
+        <div class="form-group">
+            <label class="form-label">
+                <i class="fas fa-lock"></i>
+                Password
+            </label>
+            {{ form.password1 }}
+            {% if form.password1.errors %}
+                <div class="text-danger small mt-1">
+                    {% for error in form.password1.errors %}
+                        {{ error }}
+                    {% endfor %}
+                </div>
+            {% endif %}
+        </div>
+        
+        <div class="form-group">
+            <label class="form-label">
+                <i class="fas fa-lock"></i>
+                Confirm Password
+            </label>
+            {{ form.password2 }}
+            {% if form.password2.errors %}
+                <div class="text-danger small mt-1">
+                    {% for error in form.password2.errors %}
+                        {{ error }}
+                    {% endfor %}
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Hidden user_type field -->
+    {{ form.user_type }}
+    
+    <div class="info-badge">
+        <i class="fas fa-info-circle"></i>
+        <span>Your employment status and date of birth help us provide accurate credit score predictions</span>
+    </div>
+
+    <button type="submit" class="submit-btn">
+        <i class="fas fa-user-plus"></i> Create Account
+    </button>
+</form>
+
+            <div class="login-link">
+                <a href="{% url 'login' %}">
+                    <i class="fas fa-sign-in-alt"></i>
+                    Already have an account? Sign In
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Password strength checker
+        const passwordInput = document.getElementById('id_password1');
+        const strengthBar = document.getElementById('passwordStrength');
+        const strengthText = document.getElementById('passwordText');
+        
+        if (passwordInput) {
+            passwordInput.addEventListener('input', function() {
+                const password = this.value;
+                let strength = 0;
+                let text = 'Very Weak';
+                let color = '#f5576c';
+                
+                // Length check
+                if (password.length >= 6) strength += 25;
+                if (password.length >= 10) strength += 25;
+                
+                // Complexity checks
+                if (/[A-Z]/.test(password)) strength += 15;
+                if (/[0-9]/.test(password)) strength += 15;
+                if (/[^A-Za-z0-9]/.test(password)) strength += 20;
+                
+                // Determine strength level
+                if (strength >= 80) {
+                    text = 'Very Strong';
+                    color = '#10b981';
+                } else if (strength >= 60) {
+                    text = 'Strong';
+                    color = '#3b82f6';
+                } else if (strength >= 40) {
+                    text = 'Good';
+                    color = '#f59e0b';
+                } else if (strength >= 20) {
+                    text = 'Weak';
+                    color = '#f97316';
+                }
+                
+                strengthBar.style.width = strength + '%';
+                strengthBar.style.background = color;
+                strengthText.textContent = text;
+                strengthText.style.color = color;
+            });
+        }
+
+        // Real-time validation for username (50 chars, letters/digits/@/./+/-/_ only)
+        const usernameInput = document.getElementById('id_username');
+        if (usernameInput) {
+            usernameInput.addEventListener('input', function() {
+                const username = this.value;
+                const usernamePattern = /^[a-zA-Z0-9@\.\+\-_]*$/;
+                
+                if (username.length > 50) {
+                    this.classList.add('is-invalid');
+                    this.classList.remove('is-valid');
+                } else if (!usernamePattern.test(username) && username.length > 0) {
+                    this.classList.add('is-invalid');
+                    this.classList.remove('is-valid');
+                } else if (username.length > 0) {
+                    this.classList.add('is-valid');
+                    this.classList.remove('is-invalid');
+                } else {
+                    this.classList.remove('is-valid', 'is-invalid');
+                }
+            });
+        }
+        
+        // Real-time validation for phone (10 digits, starts with 7,8,9)
+        const phoneInput = document.getElementById('id_phone');
+        if (phoneInput) {
+            phoneInput.addEventListener('input', function() {
+                const phone = this.value.replace(/\D/g, '');
+                this.value = phone;
+                
+                if (phone.length === 10 && ['7', '8', '9'].includes(phone[0])) {
+                    this.classList.add('is-valid');
+                    this.classList.remove('is-invalid');
+                } else if (phone.length > 0) {
+                    this.classList.add('is-invalid');
+                    this.classList.remove('is-valid');
+                } else {
+                    this.classList.remove('is-valid', 'is-invalid');
+                }
+            });
+        }
+        
+        // Real-time validation for email
+        const emailInput = document.getElementById('id_email');
+        if (emailInput) {
+            emailInput.addEventListener('input', function() {
+                const email = this.value;
+                const emailPattern = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+                
+                if (emailPattern.test(email)) {
+                    this.classList.add('is-valid');
+                    this.classList.remove('is-invalid');
+                } else if (email.length > 0) {
+                    this.classList.add('is-invalid');
+                    this.classList.remove('is-valid');
+                } else {
+                    this.classList.remove('is-valid', 'is-invalid');
+                }
+            });
+        }
+        
+        // Real-time validation for date of birth (21-70 years)
+        const dobInput = document.getElementById('id_date_of_birth');
+        if (dobInput) {
+            dobInput.addEventListener('change', function() {
+                const dob = new Date(this.value);
+                const today = new Date();
+                let age = today.getFullYear() - dob.getFullYear();
+                const monthDiff = today.getMonth() - dob.getMonth();
+                
+                if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < dob.getDate())) {
+                    age--;
+                }
+                
+                if (age >= 21 && age <= 70 && this.value) {
+                    this.classList.add('is-valid');
+                    this.classList.remove('is-invalid');
+                } else if (this.value) {
+                    this.classList.add('is-invalid');
+                    this.classList.remove('is-valid');
+                } else {
+                    this.classList.remove('is-valid', 'is-invalid');
+                }
+            });
+        }
+        
+        // Confirm password validation
+        const confirmPasswordInput = document.getElementById('id_password2');
+        if (confirmPasswordInput && passwordInput) {
+            confirmPasswordInput.addEventListener('input', function() {
+                if (this.value === passwordInput.value && this.value.length > 0) {
+                    this.classList.add('is-valid');
+                    this.classList.remove('is-invalid');
+                } else if (this.value.length > 0) {
+                    this.classList.add('is-invalid');
+                    this.classList.remove('is-valid');
+                } else {
+                    this.classList.remove('is-valid', 'is-invalid');
+                }
+            });
+            
+            passwordInput.addEventListener('input', function() {
+                if (confirmPasswordInput.value === this.value && confirmPasswordInput.value.length > 0) {
+                    confirmPasswordInput.classList.add('is-valid');
+                    confirmPasswordInput.classList.remove('is-invalid');
+                } else if (confirmPasswordInput.value.length > 0) {
+                    confirmPasswordInput.classList.add('is-invalid');
+                    confirmPasswordInput.classList.remove('is-valid');
+                }
+            });
+        }
+
+        // Form field focus animations
+        document.querySelectorAll('.form-control').forEach(input => {
+            input.addEventListener('focus', function() {
+                this.parentElement.parentElement.classList.add('focused');
+            });
+            
+            input.addEventListener('blur', function() {
+                if (!this.value) {
+                    this.parentElement.parentElement.classList.remove('focused');
+                }
+            });
+        });
+
+        // Add ripple effect to submit button
+        const submitBtn = document.querySelector('.submit-btn');
+        submitBtn.addEventListener('click', function(e) {
+            // Create ripple effect
+            const ripple = document.createElement('span');
+            const rect = this.getBoundingClientRect();
+            const size = Math.max(rect.width, rect.height);
+            const x = e.clientX - rect.left - size / 2;
+            const y = e.clientY - rect.top - size / 2;
+            
+            ripple.style.cssText = `
+                position: absolute;
+                border-radius: 50%;
+                background: rgba(255, 255, 255, 0.7);
+                transform: scale(0);
+                animation: ripple-animation 0.6s linear;
+                width: ${size}px;
+                height: ${size}px;
+                top: ${y}px;
+                left: ${x}px;
+                pointer-events: none;
+            `;
+            
+            this.appendChild(ripple);
+            
+            // Remove ripple after animation
+            setTimeout(() => {
+                ripple.remove();
+            }, 600);
+        });
+
+        // Add CSS for animations and validation styles
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes ripple-animation {
+                to {
+                    transform: scale(4);
+                    opacity: 0;
+                }
+            }
+            
+            /* Shake animation for invalid fields */
+            @keyframes shake {
+                0%, 100% { transform: translateX(0); }
+                10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); }
+                20%, 40%, 60%, 80% { transform: translateX(5px); }
+            }
+            
+            /* Validation styles */
+            .is-invalid {
+                border-color: #ef4444 !important;
+                animation: shake 0.5s ease;
+            }
+            
+            .is-invalid:focus {
+                box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.15) !important;
+            }
+            
+            .is-valid {
+                border-color: #10b981 !important;
+            }
+            
+            .is-valid:focus {
+                box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.15) !important;
+            }
+            
+            /* Date input calendar icon */
+            input[type="date"]::-webkit-calendar-picker-indicator {
+                opacity: 0;
+                cursor: pointer;
+                position: absolute;
+                right: 0;
+                width: 100%;
+                height: 100%;
+            }
+        `;
+        document.head.appendChild(style);
+
+        // Form validation on submit
+        const form = document.getElementById('registerForm');
+        form.addEventListener('submit', function(e) {
+            let isValid = true;
+            let errorMessage = '';
+            
+            // Check all required fields
+            this.querySelectorAll('input[required], select[required]').forEach(input => {
+                const value = input.value.trim();
+                
+                if (!value) {
+                    isValid = false;
+                    input.classList.add('is-invalid');
+                    input.style.animation = 'shake 0.5s ease';
+                    setTimeout(() => {
+                        input.style.animation = '';
+                    }, 500);
+                    errorMessage = 'Please fill all required fields';
+                } else {
+                    input.classList.remove('is-invalid');
+                    
+                    // Additional field-specific validations
+                    if (input.id === 'id_username') {
+                        const usernamePattern = /^[a-zA-Z0-9@\.\+\-_]+$/;
+                        if (value.length > 50) {
+                            isValid = false;
+                            input.classList.add('is-invalid');
+                            errorMessage = 'Username must be 50 characters or fewer';
+                        } else if (!usernamePattern.test(value)) {
+                            isValid = false;
+                            input.classList.add('is-invalid');
+                            errorMessage = 'Username can only contain letters, digits and @ . + - _';
+                        }
+                    }
+                    
+                    if (input.id === 'id_phone') {
+                        const phone = value.replace(/\D/g, '');
+                        if (phone.length !== 10 || !['7', '8', '9'].includes(phone[0])) {
+                            isValid = false;
+                            input.classList.add('is-invalid');
+                            errorMessage = 'Phone must be 10 digits starting with 7, 8, or 9';
+                        }
+                    }
+                    
+                    if (input.id === 'id_date_of_birth' && value) {
+                        const dob = new Date(value);
+                        const today = new Date();
+                        let age = today.getFullYear() - dob.getFullYear();
+                        const monthDiff = today.getMonth() - dob.getMonth();
+                        
+                        if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < dob.getDate())) {
+                            age--;
+                        }
+                        
+                        if (age < 21 || age > 70) {
+                            isValid = false;
+                            input.classList.add('is-invalid');
+                            errorMessage = 'Age must be between 21 and 70 years';
+                        }
+                    }
+                    
+                    if (input.id === 'id_email' && value) {
+                        const emailPattern = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+                        if (!emailPattern.test(value)) {
+                            isValid = false;
+                            input.classList.add('is-invalid');
+                            errorMessage = 'Please enter a valid email address';
+                        }
+                    }
+                }
+            });
+            
+            // Check password match
+            const password1 = document.getElementById('id_password1');
+            const password2 = document.getElementById('id_password2');
+            if (password1 && password2 && password1.value !== password2.value) {
+                isValid = false;
+                password1.classList.add('is-invalid');
+                password2.classList.add('is-invalid');
+                errorMessage = 'Passwords do not match';
+            }
+            
+            if (!isValid) {
+                e.preventDefault();
+                this.style.animation = 'shake 0.5s ease';
+                setTimeout(() => {
+                    this.style.animation = '';
+                }, 500);
+                
+                // Scroll to first error
+                const firstError = this.querySelector('.is-invalid');
+                if (firstError) {
+                    firstError.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    firstError.focus();
+                }
+                
+                // Show error message
+                if (errorMessage) {
+                    alert(errorMessage);
+                }
+            }
+        });
+        
+        // Clear validation on focus
+        document.querySelectorAll('input, select').forEach(input => {
+            input.addEventListener('focus', function() {
+                this.classList.remove('is-invalid');
+                this.style.animation = '';
+            });
+        });
+    });
+</script>
+
+{% endblock %}

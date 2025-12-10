@@ -1,0 +1,221 @@
+{% extends 'base.html' %}
+
+{% block title %}Prediction Result - Credit Score Prediction{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h4 class="mb-0">
+                    <i class="fas fa-chart-line"></i> Credit Score Prediction Result
+                </h4>
+            </div>
+            <div class="card-body">
+                <!-- Score Display -->
+                <div class="text-center mb-4">
+                    <div class="display-1 fw-bold {% if result.predicted_score >= 750 %}text-success{% elif result.predicted_score >= 650 %}text-warning{% else %}text-danger{% endif %}">
+                        {{ result.predicted_score }}
+                    </div>
+                    <p class="text-muted">Your Predicted Credit Score</p>
+                    
+                    <!-- Score Meter -->
+                    <div class="progress mb-3" style="height: 30px;">
+                        <div class="progress-bar bg-danger" style="width: 20%">300-579</div>
+                        <div class="progress-bar bg-warning" style="width: 20%">580-669</div>
+                        <div class="progress-bar bg-info" style="width: 20%">670-739</div>
+                        <div class="progress-bar bg-success" style="width: 20%">740-799</div>
+                        <div class="progress-bar bg-primary" style="width: 20%">800-850</div>
+                    </div>
+                </div>
+                
+                <!-- Result Summary -->
+                <div class="row mb-4">
+                    <div class="col-md-6">
+                        <div class="card risk-{{ result.risk_level }}">
+                            <div class="card-body">
+                                <h6 class="card-title">
+                                    <i class="fas fa-shield-alt"></i> Risk Level
+                                </h6>
+                                <h3 class="text-uppercase">{{ result.risk_level|title }}</h3>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="card {% if result.predicted_status == 'approved' %}bg-success text-white{% else %}bg-danger text-white{% endif %}">
+                            <div class="card-body">
+                                <h6 class="card-title">
+                                    <i class="fas fa-check-circle"></i> Prediction
+                                </h6>
+                                <h3>{{ result.predicted_status|title }}</h3>
+                                <p>Confidence: {{ result.approval_probability }}%</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Key Factors -->
+                <div class="mb-4">
+                    <h5 class="border-bottom pb-2">
+                        <i class="fas fa-list-check"></i> Key Factors
+                    </h5>
+                    
+                    {% if result.positive_factors %}
+                    <div class="mb-3">
+                        <h6 class="text-success">
+                            <i class="fas fa-thumbs-up"></i> Positive Factors
+                        </h6>
+                        <ul class="list-group">
+                            {% for factor in result.positive_factors %}
+                            <li class="list-group-item list-group-item-success">
+                                <i class="fas fa-check-circle"></i> {{ factor }}
+                            </li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                    {% endif %}
+                    
+                    {% if result.negative_factors %}
+                    <div class="mb-3">
+                        <h6 class="text-danger">
+                            <i class="fas fa-thumbs-down"></i> Areas for Improvement
+                        </h6>
+                        <ul class="list-group">
+                            {% for factor in result.negative_factors %}
+                            <li class="list-group-item list-group-item-danger">
+                                <i class="fas fa-exclamation-circle"></i> {{ factor }}
+                            </li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                    {% endif %}
+                </div>
+                
+                <!-- Feature Importance -->
+                <div class="mb-4">
+                    <h5 class="border-bottom pb-2">
+                        <i class="fas fa-chart-pie"></i> What Affected Your Score
+                    </h5>
+                    <canvas id="importanceChart" height="200"></canvas>
+                </div>
+                
+                <!-- Actions -->
+                <div class="d-grid gap-2 d-md-flex justify-content-md-between">
+                    <a href="{% url 'quick_predict' %}" class="btn btn-outline-primary">
+                        <i class="fas fa-redo"></i> Try Again
+                    </a>
+                    <a href="{% url 'apply_loan' %}" class="btn btn-success">
+                        <i class="fas fa-file-alt"></i> Apply for Loan
+                    </a>
+                    <a href="{% url 'dashboard' %}" class="btn btn-primary">
+                        <i class="fas fa-home"></i> Back to Dashboard
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <!-- Tips Card -->
+        <div class="card mb-3">
+            <div class="card-header">
+                <h6 class="mb-0">
+                    <i class="fas fa-lightbulb"></i> Tips to Improve Your Score
+                </h6>
+            </div>
+            <div class="card-body">
+                <ul class="list-unstyled">
+                    <li class="mb-2">
+                        <i class="fas fa-check text-success"></i> Pay bills on time
+                    </li>
+                    <li class="mb-2">
+                        <i class="fas fa-check text-success"></i> Reduce credit utilization
+                    </li>
+                    <li class="mb-2">
+                        <i class="fas fa-check text-success"></i> Maintain old credit accounts
+                    </li>
+                    <li class="mb-2">
+                        <i class="fas fa-check text-success"></i> Limit new credit applications
+                    </li>
+                    <li class="mb-2">
+                        <i class="fas fa-check text-success"></i> Diversify credit types
+                    </li>
+                </ul>
+            </div>
+        </div>
+        
+        <!-- Score Range Card -->
+        <div class="card">
+            <div class="card-header">
+                <h6 class="mb-0">
+                    <i class="fas fa-info-circle"></i> Credit Score Ranges
+                </h6>
+            </div>
+            <div class="card-body">
+                <div class="mb-2">
+                    <span class="badge bg-danger">300-579</span> Poor
+                </div>
+                <div class="mb-2">
+                    <span class="badge bg-warning">580-669</span> Fair
+                </div>
+                <div class="mb-2">
+                    <span class="badge bg-info">670-739</span> Good
+                </div>
+                <div class="mb-2">
+                    <span class="badge bg-success">740-799</span> Very Good
+                </div>
+                <div class="mb-2">
+                    <span class="badge bg-primary">800-850</span> Excellent
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Feature Importance Chart
+const ctx = document.getElementById('importanceChart').getContext('2d');
+const importanceData = {{ result.feature_importance|safe }};
+
+// Convert object to arrays
+const labels = Object.keys(importanceData);
+const values = Object.values(importanceData);
+
+// Create chart
+new Chart(ctx, {
+    type: 'bar',
+    data: {
+        labels: labels,
+        datasets: [{
+            label: 'Importance (%)',
+            data: values,
+            backgroundColor: [
+                'rgba(54, 162, 235, 0.8)',
+                'rgba(255, 99, 132, 0.8)',
+                'rgba(255, 206, 86, 0.8)',
+                'rgba(75, 192, 192, 0.8)',
+                'rgba(153, 102, 255, 0.8)'
+            ],
+            borderWidth: 1
+        }]
+    },
+    options: {
+        responsive: true,
+        scales: {
+            y: {
+                beginAtZero: true,
+                title: {
+                    display: true,
+                    text: 'Importance (%)'
+                }
+            }
+        },
+        plugins: {
+            legend: {
+                display: false
+            }
+        }
+    }
+});
+</script>
+{% endblock %}

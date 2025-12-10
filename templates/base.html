@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Credit Score Prediction{% endblock %}</title>
+    
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <style>
+        :root {
+            --primary-blue: #1a237e;
+            --secondary-blue: #283593;
+            --accent-blue: #3f51b5;
+            --light-blue: #e8eaf6;
+            --success-green: #4caf50;
+            --warning-orange: #ff9800;
+            --danger-red: #f44336;
+            --gradient-primary: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --gradient-secondary: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+        
+        body {
+            font-family: 'Poppins', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f8f9fa;
+        }
+        
+        /* Modern Navigation Bar */
+        .navbar-modern {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 15px 0;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            transition: all 0.3s ease;
+        }
+        
+        .navbar-modern.scrolled {
+            background: rgba(255, 255, 255, 0.98);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            padding: 10px 0;
+        }
+        
+        .brand-logo {
+            font-size: 1.8rem;
+            font-weight: 700;
+            background: var(--gradient-primary);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 8px 0;
+            position: relative;
+        }
+        
+        .brand-logo i {
+            background: var(--gradient-primary);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-size: 2rem;
+            animation: iconGlow 2s infinite alternate;
+        }
+        
+        @keyframes iconGlow {
+            from {
+                filter: drop-shadow(0 0 5px rgba(102, 126, 234, 0.3));
+            }
+            to {
+                filter: drop-shadow(0 0 15px rgba(102, 126, 234, 0.6));
+            }
+        }
+        
+        .brand-logo::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 3px;
+            background: var(--gradient-primary);
+            transition: width 0.3s ease;
+        }
+        
+        .brand-logo:hover::after {
+            width: 100%;
+        }
+        
+        .nav-menu {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            margin: 0;
+            padding: 0;
+            list-style: none;
+        }
+        
+        .nav-item {
+            position: relative;
+        }
+        
+        .nav-link-modern {
+            color: #4a5568;
+            text-decoration: none;
+            padding: 12px 24px;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .nav-link-modern::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: var(--gradient-primary);
+            opacity: 0.1;
+            transition: left 0.3s ease;
+        }
+        
+        .nav-link-modern:hover::before {
+            left: 0;
+        }
+        
+        .nav-link-modern:hover {
+            color: #667eea;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.1);
+        }
+        
+        .nav-link-modern.active {
+            background: var(--gradient-primary);
+            color: white;
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.3);
+        }
+        
+        .nav-link-modern.active:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+        }
+        
+        .nav-link-modern i {
+            font-size: 1.1rem;
+            transition: transform 0.3s ease;
+        }
+        
+        .nav-link-modern:hover i {
+            transform: scale(1.2);
+        }
+        
+        .btn-primary-modern {
+            background: var(--gradient-primary);
+            border: none;
+            border-radius: 12px;
+            color: white;
+            font-weight: 600;
+            padding: 12px 28px;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .btn-primary-modern::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.5s;
+        }
+        
+        .btn-primary-modern:hover::before {
+            left: 100%;
+        }
+        
+        .btn-primary-modern:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 30px rgba(102, 126, 234, 0.4);
+        }
+        
+        .mobile-menu-btn {
+            display: none;
+            background: var(--gradient-primary);
+            border: none;
+            border-radius: 10px;
+            color: white;
+            width: 44px;
+            height: 44px;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .mobile-menu-btn:hover {
+            transform: scale(1.1);
+        }
+        
+        /* Mobile Responsive */
+        @media (max-width: 991px) {
+            .nav-menu {
+                position: fixed;
+                top: 80px;
+                left: 0;
+                right: 0;
+                background: white;
+                flex-direction: column;
+                padding: 20px;
+                border-radius: 20px;
+                box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+                transform: translateY(-20px);
+                opacity: 0;
+                visibility: hidden;
+                transition: all 0.3s ease;
+            }
+            
+            .nav-menu.active {
+                transform: translateY(0);
+                opacity: 1;
+                visibility: visible;
+            }
+            
+            .mobile-menu-btn {
+                display: flex;
+            }
+            
+            .nav-link-modern {
+                width: 100%;
+                justify-content: center;
+                padding: 16px 20px;
+            }
+            
+            .btn-primary-modern {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+        
+        /* Active page indicator */
+        .nav-indicator {
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 6px;
+            height: 6px;
+            background: var(--gradient-primary);
+            border-radius: 50%;
+            opacity: 0;
+            transition: all 0.3s ease;
+        }
+        
+        .nav-link-modern.active .nav-indicator {
+            opacity: 1;
+            bottom: -5px;
+        }
+        
+        /* Notification badge */
+        .nav-badge {
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            background: var(--gradient-secondary);
+            color: white;
+            font-size: 0.7rem;
+            padding: 2px 6px;
+            border-radius: 10px;
+            font-weight: 600;
+            animation: badgePulse 2s infinite;
+        }
+        
+        @keyframes badgePulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+        
+        /* Messages */
+        .container.mt-3 {
+            margin-top: 100px !important;
+        }
+        
+        .sidebar {
+            margin-top: 80px;
+        }
+        
+        main.py-4 {
+            padding-top: 100px !important;
+        }
+    </style>
+    
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <!-- Modern Navigation -->
+<!-- Modern Navigation -->
+<nav class="navbar-modern">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-center w-100">
+            <!-- Brand Logo -->
+            <a class="brand-logo" href="{% url 'home' %}">
+                <i class="fas fa-chart-line"></i>
+                <span>CreditScorePro</span>
+            </a>
+            
+            <!-- Desktop Menu -->
+            <ul class="nav-menu d-none d-lg-flex">
+                {% if user.is_authenticated %}
+                    {% if user.is_officer or user.is_admin_user %}
+                    <!-- OFFICER NAVIGATION -->
+                    <li class="nav-item">
+                        <a class="nav-link-modern {% if '/officer/dashboard/' in request.path %}active{% endif %}" href="{% url 'officer_dashboard' %}">
+                            <i class="fas fa-tasks"></i> Officer Dashboard
+                            <span class="nav-indicator"></span>
+                        </a>
+                    </li>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link-modern dropdown-toggle" href="#" id="userDropdown" role="button" data-bs-toggle="dropdown">
+                            <i class="fas fa-user"></i> {{ user.username }}
+                            <span class="nav-indicator"></span>
+                        </a>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="{% url 'profile' %}">Profile</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li>
+                                <form method="post" action="{% url 'logout' %}" style="display: inline;">
+                                    {% csrf_token %}
+                                    <button type="submit" class="dropdown-item">
+                                        <i class="fas fa-sign-out-alt"></i> Logout
+                                    </button>
+                                </form>
+                            </li>
+                        </ul>
+                    </li>
+                    {% else %}
+                    <!-- APPLICANT NAVIGATION -->
+                    <li class="nav-item">
+                        <a class="nav-link-modern {% if request.path == '/dashboard/' %}active{% endif %}" href="{% url 'dashboard' %}">
+                            <i class="fas fa-home"></i> Dashboard
+                            <span class="nav-indicator"></span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link-modern {% if request.path == '/apply/' %}active{% endif %}" href="{% url 'apply_loan' %}">
+                            <i class="fas fa-file-alt"></i> Apply Loan
+                            <span class="nav-indicator"></span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link-modern {% if request.path == '/quick-predict/' %}active{% endif %}" href="{% url 'quick_predict' %}">
+                            <i class="fas fa-calculator"></i> Quick Predict
+                            <span class="nav-indicator"></span>
+                        </a>
+                    </li>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link-modern dropdown-toggle" href="#" id="userDropdown" role="button" data-bs-toggle="dropdown">
+                            <i class="fas fa-user"></i> {{ user.username }}
+                            <span class="nav-indicator"></span>
+                            {% if user.notifications.count > 0 %}
+                            <span class="nav-badge">{{ user.notifications.count }}</span>
+                            {% endif %}
+                        </a>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="{% url 'profile' %}">Profile</a></li>
+                            <li><a class="dropdown-item" href="{% url 'application_list' %}">My Applications</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li>
+                                <form method="post" action="{% url 'logout' %}" style="display: inline;">
+                                    {% csrf_token %}
+                                    <button type="submit" class="dropdown-item">
+                                        <i class="fas fa-sign-out-alt"></i> Logout
+                                    </button>
+                                </form>
+                            </li>
+                        </ul>
+                    </li>
+                    {% endif %}
+                {% else %}
+                    <!-- PUBLIC NAVIGATION (for login/register pages) -->
+                    <li class="nav-item">
+                        <a class="nav-link-modern {% if request.path == '/' %}active{% endif %}" href="{% url 'home' %}">
+                            <i class="fas fa-home"></i> Home
+                            <span class="nav-indicator"></span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link-modern {% if '/login/' in request.path %}active{% endif %}" href="{% url 'login' %}">
+                            <i class="fas fa-sign-in-alt"></i> Login
+                            <span class="nav-indicator"></span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link-modern {% if '/register/' in request.path %}active{% endif %}" href="{% url 'register' %}">
+                            <i class="fas fa-user-plus"></i> Register
+                            <span class="nav-indicator"></span>
+                        </a>
+                    </li>
+                {% endif %}
+            </ul>
+            
+            <!-- Mobile Menu Button -->
+            <button class="mobile-menu-btn d-lg-none" id="mobileMenuBtn">
+                <i class="fas fa-bars"></i>
+            </button>
+        </div>
+        
+        <!-- Mobile Menu (will be toggled) -->
+        <div class="d-lg-none">
+            <ul class="nav-menu" id="mobileNavMenu">
+                {% if user.is_authenticated %}
+                    {% if user.is_officer or user.is_admin_user %}
+                    <!-- OFFICER MOBILE NAV -->
+                    <li class="nav-item">
+                        <a class="nav-link-modern {% if '/officer/dashboard/' in request.path %}active{% endif %}" href="{% url 'officer_dashboard' %}">
+                            <i class="fas fa-tasks"></i> Officer Dashboard
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link-modern" href="{% url 'profile' %}">
+                            <i class="fas fa-user"></i> Profile
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <form method="post" action="{% url 'logout' %}">
+                            {% csrf_token %}
+                            <button type="submit" class="nav-link-modern w-100 text-start">
+                                <i class="fas fa-sign-out-alt"></i> Logout
+                            </button>
+                        </form>
+                    </li>
+                    {% else %}
+                    <!-- APPLICANT MOBILE NAV -->
+                    <li class="nav-item">
+                        <a class="nav-link-modern {% if request.path == '/dashboard/' %}active{% endif %}" href="{% url 'dashboard' %}">
+                            <i class="fas fa-home"></i> Dashboard
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link-modern {% if request.path == '/apply/' %}active{% endif %}" href="{% url 'apply_loan' %}">
+                            <i class="fas fa-file-alt"></i> Apply Loan
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link-modern {% if request.path == '/quick-predict/' %}active{% endif %}" href="{% url 'quick_predict' %}">
+                            <i class="fas fa-calculator"></i> Quick Predict
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link-modern" href="{% url 'profile' %}">
+                            <i class="fas fa-user"></i> Profile
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link-modern" href="{% url 'application_list' %}">
+                            <i class="fas fa-list"></i> My Applications
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <form method="post" action="{% url 'logout' %}">
+                            {% csrf_token %}
+                            <button type="submit" class="nav-link-modern w-100 text-start">
+                                <i class="fas fa-sign-out-alt"></i> Logout
+                            </button>
+                        </form>
+                    </li>
+                    {% endif %}
+                {% else %}
+                    <!-- PUBLIC MOBILE NAV -->
+                    <li class="nav-item">
+                        <a class="nav-link-modern {% if request.path == '/' %}active{% endif %}" href="{% url 'home' %}">
+                            <i class="fas fa-home"></i> Home
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link-modern {% if '/login/' in request.path %}active{% endif %}" href="{% url 'login' %}">
+                            <i class="fas fa-sign-in-alt"></i> Login
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link-modern {% if '/register/' in request.path %}active{% endif %}" href="{% url 'register' %}">
+                            <i class="fas fa-user-plus"></i> Register
+                        </a>
+                    </li>
+                {% endif %}
+            </ul>
+        </div>
+    </div>
+</nav>
+
+    <!-- Messages -->
+    {% if messages %}
+        <div class="container mt-3">
+            {% for message in messages %}
+                <div class="alert alert-{{ message.tags }} alert-dismissible fade show">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <!-- Main Content -->
+    <div class="container-fluid">
+        <div class="row">
+            <!-- Sidebar -->
+            {% if user.is_authenticated and not hide_sidebar %}
+            <div class="col-md-2 d-none d-md-block sidebar">
+                <div class="pt-3">
+                    {% if user.is_officer or user.is_admin_user %}
+                    <!-- OFFICER VIEW: Show only Officer Tools -->
+                    <h6 class="sidebar-heading px-3 mb-2 text-muted">OFFICER TOOLS</h6>
+                    <ul class="nav flex-column">
+                        <li class="nav-item">
+                            <a class="nav-link {% if '/officer/dashboard/' in request.path %}active{% endif %}" href="{% url 'officer_dashboard' %}">
+                                <i class="fas fa-tasks"></i> Review Applications
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link {% if '/officer/analytics/' in request.path %}active{% endif %}" href="{% url 'officer_analytics' %}">
+                                <i class="fas fa-chart-bar"></i> Analytics
+                            </a>
+                        </li>
+                    </ul>
+                    {% else %}
+                    <!-- APPLICANT VIEW: Show main navigation and quick actions -->
+                    <!-- <h6 class="sidebar-heading px-3 mb-2 text-muted">MAIN NAVIGATION</h6> -->
+                    <ul class="nav flex-column">
+                        <li class="nav-item">
+                            <a class="nav-link {% if request.path == '/dashboard/' %}active{% endif %}" href="{% url 'dashboard' %}">
+                                <i class="fas fa-tachometer-alt"></i> Dashboard
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link {% if request.path == '/apply/' %}active{% endif %}" href="{% url 'apply_loan' %}">
+                                <i class="fas fa-file-medical"></i> New Application
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link {% if request.path == '/quick-predict/' %}active{% endif %}" href="{% url 'quick_predict' %}">
+                                <i class="fas fa-bolt"></i> Quick Predict
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link {% if request.path == '/applications/' %}active{% endif %}" href="{% url 'application_list' %}">
+                                <i class="fas fa-list"></i> My Applications
+                            </a>
+                        </li>
+                    </ul>
+
+                    <h6 class="sidebar-heading px-3 mt-4 mb-2 text-muted">QUICK ACTIONS</h6>
+                    <div class="px-3">
+                        <a href="{% url 'apply_loan' %}" class="btn btn-primary btn-sm w-100 mb-2">
+                            <i class="fas fa-plus"></i> Apply for Loan
+                        </a>
+                        <a href="{% url 'quick_predict' %}" class="btn btn-outline-primary btn-sm w-100">
+                            <i class="fas fa-calculator"></i> Check Score
+                        </a>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+            {% endif %}
+            
+            <!-- Main Content Area -->
+            <div class="col-md-{% if user.is_authenticated and not hide_sidebar %}10{% else %}12{% endif %}">
+                <main class="py-4">
+                    {% block content %}{% endblock %}
+                </main>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <script>
+        // Mobile menu toggle
+        document.addEventListener('DOMContentLoaded', function() {
+            const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+            const mobileNavMenu = document.getElementById('mobileNavMenu');
+            const navModern = document.querySelector('.navbar-modern');
+            
+            if (mobileMenuBtn) {
+                mobileMenuBtn.addEventListener('click', function() {
+                    mobileNavMenu.classList.toggle('active');
+                    this.querySelector('i').classList.toggle('fa-bars');
+                    this.querySelector('i').classList.toggle('fa-times');
+                });
+            }
+            
+            // Navbar scroll effect
+            window.addEventListener('scroll', function() {
+                if (window.scrollY > 50) {
+                    navModern.classList.add('scrolled');
+                } else {
+                    navModern.classList.remove('scrolled');
+                }
+            });
+            
+            // Close mobile menu when clicking outside
+            document.addEventListener('click', function(event) {
+                if (!event.target.closest('.navbar-modern') && mobileNavMenu.classList.contains('active')) {
+                    mobileNavMenu.classList.remove('active');
+                    if (mobileMenuBtn) {
+                        mobileMenuBtn.querySelector('i').classList.add('fa-bars');
+                        mobileMenuBtn.querySelector('i').classList.remove('fa-times');
+                    }
+                }
+            });
+            
+            // Add active class to current page nav item
+            document.querySelectorAll('.nav-link-modern').forEach(link => {
+                if (link.href === window.location.href) {
+                    link.classList.add('active');
+                }
+            });
+        });
+    </script>
+    
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

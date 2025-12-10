@@ -1,0 +1,1185 @@
+{% extends 'base.html' %}
+
+{% block title %}Credit Score Prediction - AI Powered Loan Approval{% endblock %}
+
+{% block extra_css %}
+<style>
+    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+
+    :root {
+        --gradient-primary: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        --gradient-secondary: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        --gradient-success: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        --gradient-dark: linear-gradient(135deg, #2d3748 0%, #4a5568 100%);
+        --shadow-lg: 0 25px 50px rgba(0, 0, 0, 0.15);
+        --shadow-md: 0 15px 35px rgba(0, 0, 0, 0.1);
+    }
+
+    body {
+        font-family: 'Poppins', sans-serif;
+        overflow-x: hidden;
+    }
+
+    /* Hero Section */
+    .hero-section {
+        background: var(--gradient-primary);
+        color: white;
+        padding: 150px 0 100px;
+        position: relative;
+        overflow: hidden;
+        min-height: 90vh;
+        display: flex;
+        align-items: center;
+    }
+
+    .hero-section::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: url('https://images.unsplash.com/photo-1554224155-6726b3ff858f?ixlib=rb-1.2.1&auto=format&fit=crop&w=1600&q=80');
+        background-size: cover;
+        background-position: center;
+        opacity: 0.1;
+        animation: zoomIn 20s infinite alternate;
+    }
+
+    @keyframes zoomIn {
+        0% { transform: scale(1); }
+        100% { transform: scale(1.1); }
+    }
+
+    .hero-content {
+        position: relative;
+        z-index: 2;
+        animation: fadeInUp 1s ease;
+    }
+
+    @keyframes fadeInUp {
+        from {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .hero-title {
+        font-size: 3.5rem;
+        font-weight: 800;
+        margin-bottom: 20px;
+        line-height: 1.2;
+        text-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+    }
+
+    .hero-subtitle {
+        font-size: 1.25rem;
+        opacity: 0.9;
+        margin-bottom: 30px;
+        max-width: 600px;
+    }
+
+    .hero-image {
+        animation: float 6s ease-in-out infinite;
+        filter: drop-shadow(0 20px 30px rgba(0, 0, 0, 0.3));
+    }
+
+    @keyframes float {
+        0%, 100% { transform: translateY(0); }
+        50% { transform: translateY(-20px); }
+    }
+
+    .btn-hero {
+        padding: 15px 40px;
+        border-radius: 15px;
+        font-weight: 600;
+        font-size: 1.1rem;
+        transition: all 0.3s ease;
+        position: relative;
+        overflow: hidden;
+        border: none;
+    }
+
+    .btn-hero-primary {
+        background: white;
+        color: #667eea;
+        box-shadow: 0 10px 30px rgba(255, 255, 255, 0.2);
+    }
+
+    .btn-hero-secondary {
+        background: rgba(255, 255, 255, 0.1);
+        color: white;
+        border: 2px solid rgba(255, 255, 255, 0.3);
+        backdrop-filter: blur(10px);
+    }
+
+    .btn-hero:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 15px 40px rgba(255, 255, 255, 0.3);
+    }
+
+    /* Features Section */
+    .features-section {
+        padding: 100px 0;
+        background: #f8fafc;
+        position: relative;
+    }
+
+    .section-title {
+        font-size: 2.5rem;
+        font-weight: 700;
+        margin-bottom: 15px;
+        background: var(--gradient-primary);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        text-align: center;
+    }
+
+    .section-subtitle {
+        color: #718096;
+        text-align: center;
+        max-width: 600px;
+        margin: 0 auto 60px;
+        font-size: 1.1rem;
+    }
+
+    .feature-card {
+        background: white;
+        border-radius: 20px;
+        padding: 40px 30px;
+        box-shadow: var(--shadow-md);
+        transition: all 0.3s ease;
+        height: 100%;
+        border: 1px solid rgba(0, 0, 0, 0.05);
+        position: relative;
+        overflow: hidden;
+        z-index: 1;
+    }
+
+    .feature-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 5px;
+        background: var(--gradient-primary);
+        z-index: 2;
+    }
+
+    .feature-card:hover {
+        transform: translateY(-15px);
+        box-shadow: var(--shadow-lg);
+    }
+
+    .feature-icon {
+        width: 80px;
+        height: 80px;
+        background: var(--gradient-primary);
+        border-radius: 20px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 30px;
+        color: white;
+        font-size: 2rem;
+        animation: iconFloat 3s ease-in-out infinite;
+    }
+
+    @keyframes iconFloat {
+        0%, 100% { transform: translateY(0); }
+        50% { transform: translateY(-10px); }
+    }
+
+    .feature-card:nth-child(2) .feature-icon {
+        background: var(--gradient-success);
+        animation-delay: 0.5s;
+    }
+
+    .feature-card:nth-child(3) .feature-icon {
+        background: var(--gradient-secondary);
+        animation-delay: 1s;
+    }
+
+    .feature-title {
+        font-size: 1.5rem;
+        font-weight: 600;
+        margin-bottom: 15px;
+        color: #2d3748;
+        text-align: center;
+    }
+
+    .feature-text {
+        color: #718096;
+        text-align: center;
+        line-height: 1.6;
+    }
+
+
+    /* Benefits Section */
+.benefits-section {
+    padding: 100px 0;
+    background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+    position: relative;
+    overflow: hidden;
+}
+
+.benefits-section::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: url('https://images.unsplash.com/photo-1554224155-6726b3ff858f?ixlib=rb-1.2.1&auto=format&fit=crop&w=1600&q=80');
+    background-size: cover;
+    background-position: center;
+    opacity: 0.03;
+    animation: zoomIn 20s infinite alternate;
+}
+
+.benefit-card {
+    background: white;
+    border-radius: 20px;
+    padding: 40px 7px;
+    box-shadow: var(--shadow-md);
+    transition: all 0.3s ease;
+    height: 100%;
+    border: 1px solid rgba(0, 0, 0, 0.05);
+    position: relative;
+    overflow: hidden;
+    z-index: 2;
+    text-align: center;
+}
+
+.benefit-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 5px;
+    background: var(--gradient-primary);
+    z-index: 2;
+    transition: height 0.3s ease;
+}
+
+.benefit-card:hover::before {
+    height: 10px;
+}
+
+.benefit-card:hover {
+    transform: translateY(-10px);
+    box-shadow: var(--shadow-lg);
+}
+
+.benefit-icon {
+    width: 70px;
+    height: 70px;
+    background: var(--gradient-primary);
+    border-radius: 15px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 25px;
+    color: white;
+    font-size: 1.8rem;
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+}
+
+.benefit-icon::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+    transition: left 0.5s;
+}
+
+.benefit-card:hover .benefit-icon::after {
+    left: 100%;
+}
+
+.benefit-card:nth-child(2) .benefit-icon {
+    background: var(--gradient-success);
+}
+
+.benefit-card:nth-child(3) .benefit-icon {
+    background: var(--gradient-secondary);
+}
+
+.benefit-card:nth-child(4) .benefit-icon {
+    background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+}
+
+.benefit-card:hover .benefit-icon {
+    transform: scale(1.1) rotate(5deg);
+}
+
+.benefit-title {
+    font-size: 1.4rem;
+    font-weight: 600;
+    margin-bottom: 15px;
+    color: #2d3748;
+    position: relative;
+    display: inline-block;
+}
+
+.benefit-title::after {
+    content: '';
+    position: absolute;
+    bottom: -8px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 40px;
+    height: 3px;
+    background: var(--gradient-primary);
+    border-radius: 2px;
+    transition: width 0.3s ease;
+}
+
+.benefit-card:hover .benefit-title::after {
+    width: 60px;
+}
+
+.benefit-text {
+    color: #718096;
+    font-size: 0.95rem;
+    line-height: 1.6;
+    margin-bottom: 0;
+}
+
+.benefit-number {
+    position: absolute;
+    top: 15px;
+    right: 15px;
+    font-size: 3rem;
+    font-weight: 800;
+    color: #e2e8f0;
+    line-height: 1;
+    z-index: 1;
+    user-select: none;
+    transition: all 0.3s ease;
+}
+
+.benefit-card:hover .benefit-number {
+    color: #cbd5e0;
+    transform: scale(1.1);
+}
+
+/* Floating elements for benefits section */
+.benefit-floating {
+    position: absolute;
+    border-radius: 50%;
+    opacity: 0.1;
+    animation: floatAround 15s infinite linear;
+    pointer-events: none;
+}
+
+.benefit-floating:nth-child(1) {
+    width: 150px;
+    height: 150px;
+    background: var(--gradient-primary);
+    top: 10%;
+    left: 5%;
+    animation-delay: 0s;
+}
+
+.benefit-floating:nth-child(2) {
+    width: 100px;
+    height: 100px;
+    background: var(--gradient-secondary);
+    bottom: 20%;
+    right: 10%;
+    animation-delay: 5s;
+}
+
+    /* How It Works Section */
+    .process-section {
+        padding: 100px 0;
+        background: white;
+        position: relative;
+    }
+
+    .process-container {
+        position: relative;
+    }
+
+    .process-line {
+        position: absolute;
+        top: 40px;
+        left: 0;
+        right: 0;
+        height: 2px;
+        background: var(--gradient-primary);
+        z-index: 1;
+    }
+
+    .process-step {
+        position: relative;
+        z-index: 2;
+        text-align: center;
+        animation: fadeIn 1s ease forwards;
+        opacity: 0;
+    }
+
+    .process-step:nth-child(1) { animation-delay: 0.2s; }
+    .process-step:nth-child(2) { animation-delay: 0.4s; }
+    .process-step:nth-child(3) { animation-delay: 0.6s; }
+    .process-step:nth-child(4) { animation-delay: 0.8s; }
+
+    @keyframes fadeIn {
+        to { opacity: 1; }
+    }
+
+    .step-number {
+        width: 60px;
+        height: 60px;
+        background: white;
+        border: 3px solid #667eea;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 20px;
+        font-weight: 700;
+        font-size: 1.2rem;
+        color: #667eea;
+        position: relative;
+        transition: all 0.3s ease;
+    }
+
+    .process-step:hover .step-number {
+        background: var(--gradient-primary);
+        color: white;
+        transform: scale(1.1);
+    }
+
+    .step-icon {
+        width: 80px;
+        height: 80px;
+        background: var(--gradient-primary);
+        border-radius: 20px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 20px;
+        color: white;
+        font-size: 2rem;
+        transition: all 0.3s ease;
+    }
+
+    .process-step:hover .step-icon {
+        transform: rotateY(180deg);
+    }
+
+    .step-title {
+        font-size: 1.3rem;
+        font-weight: 600;
+        margin-bottom: 10px;
+        color: #2d3748;
+    }
+
+    .step-text {
+        color: #718096;
+        max-width: 200px;
+        margin: 0 auto;
+    }
+
+    /* CTA Section */
+    .cta-section {
+        padding: 100px 0;
+        background: linear-gradient(135deg, #667eea20 0%, #764ba220 100%);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .cta-card {
+        background: white;
+        border-radius: 30px;
+        padding: 60px;
+        box-shadow: var(--shadow-lg);
+        text-align: center;
+        position: relative;
+        overflow: hidden;
+        animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+        0%, 100% { transform: scale(1); }
+        50% { transform: scale(1.02); }
+    }
+
+    .cta-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 5px;
+        background: var(--gradient-primary);
+    }
+
+    .cta-title {
+        font-size: 2.5rem;
+        font-weight: 700;
+        margin-bottom: 20px;
+        color: #2d3748;
+    }
+
+    .cta-text {
+        color: #718096;
+        font-size: 1.1rem;
+        max-width: 600px;
+        margin: 0 auto 40px;
+    }
+
+    .btn-cta {
+        background: var(--gradient-primary);
+        color: white;
+        border: none;
+        padding: 18px 50px;
+        border-radius: 15px;
+        font-weight: 600;
+        font-size: 1.2rem;
+        transition: all 0.3s ease;
+        position: relative;
+        overflow: hidden;
+        box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+    }
+
+    .btn-cta:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 15px 40px rgba(102, 126, 234, 0.6);
+    }
+
+    .btn-cta::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+        transition: 0.5s;
+    }
+
+    .btn-cta:hover::before {
+        left: 100%;
+    }
+
+    /* Floating Elements */
+    .floating-element {
+        position: absolute;
+        border-radius: 50%;
+        opacity: 0.1;
+        animation: floatAround 15s infinite linear;
+        pointer-events: none;
+    }
+
+    .floating-element:nth-child(1) {
+        width: 200px;
+        height: 200px;
+        background: var(--gradient-primary);
+        top: 10%;
+        left: 5%;
+        animation-delay: 0s;
+    }
+
+    .floating-element:nth-child(2) {
+        width: 150px;
+        height: 150px;
+        background: var(--gradient-secondary);
+        bottom: 20%;
+        right: 10%;
+        animation-delay: 5s;
+    }
+
+    .floating-element:nth-child(3) {
+        width: 100px;
+        height: 100px;
+        background: var(--gradient-success);
+        top: 40%;
+        right: 20%;
+        animation-delay: 10s;
+    }
+
+    @keyframes floatAround {
+        0% {
+            transform: translate(0, 0) rotate(0deg);
+            border-radius: 50%;
+        }
+        25% {
+            transform: translate(100px, -50px) rotate(90deg);
+            border-radius: 30% 70% 70% 30%;
+        }
+        50% {
+            transform: translate(0, -100px) rotate(180deg);
+            border-radius: 70% 30% 30% 70%;
+        }
+        75% {
+            transform: translate(-100px, -50px) rotate(270deg);
+            border-radius: 40% 60% 60% 40%;
+        }
+        100% {
+            transform: translate(0, 0) rotate(360deg);
+            border-radius: 50%;
+        }
+    }
+
+    /* Responsive Design */
+    @media (max-width: 768px) {
+        .hero-title {
+            font-size: 2.5rem;
+        }
+        
+        .section-title {
+            font-size: 2rem;
+        }
+        
+        .process-line {
+            display: none;
+        }
+        
+        .process-step {
+            margin-bottom: 40px;
+        }
+        
+        .cta-card {
+            padding: 40px 20px;
+        }
+        
+        .cta-title {
+            font-size: 2rem;
+        }
+        
+        .benefit-number {
+            font-size: 2.5rem;
+        }
+        
+        .benefit-card {
+            padding: 30px 20px;
+        }
+    }
+
+    @media (max-width: 576px) {
+        .hero-title {
+            font-size: 2rem;
+        }
+        
+        .btn-hero, .btn-cta {
+            width: 100%;
+            margin-bottom: 10px;
+        }
+        
+        .feature-card {
+            padding: 30px 20px;
+        }
+        
+        .benefits-section {
+            padding: 60px 0;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero-section">
+    <!-- Floating Elements -->
+    <div class="floating-element"></div>
+    <div class="floating-element"></div>
+    <div class="floating-element"></div>
+    
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-6">
+                <div class="hero-content">
+                    <h1 class="hero-title">
+                        AI-Powered Credit Score <span class="text-warning">Prediction</span>
+                    </h1>
+                    <p class="hero-subtitle">
+                        Get instant credit score predictions and loan approval assessments using our advanced machine learning algorithms. 
+                        Make smarter financial decisions with confidence.
+                    </p>
+                    <div class="d-flex flex-wrap gap-3">
+                        <a href="{% url 'register' %}" class="btn btn-hero btn-hero-primary">
+                            <i class="fas fa-rocket me-2"></i> Get Started Now
+                        </a>
+                        <a href="{% url 'login' %}" class="btn btn-hero btn-hero-secondary">
+                            <i class="fas fa-sign-in-alt me-2"></i> Sign In
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6 text-center">
+                <img src="https://cdn-icons-png.flaticon.com/512/3135/3135715.png" alt="Credit Score" class="img-fluid hero-image" style="max-height: 400px;">
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Features Section -->
+<section class="features-section">
+    <div class="container">
+        <h2 class="section-title">Why Choose CreditScorePro</h2>
+        <p class="section-subtitle">
+            Experience the future of credit assessment with our cutting-edge AI technology
+        </p>
+        
+        <div class="row g-4">
+            <div class="col-lg-4 col-md-6">
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-robot"></i>
+                    </div>
+                    <h3 class="feature-title">AI-Powered Analysis</h3>
+                    <p class="feature-text">
+                        Advanced machine learning algorithms analyze your financial profile for accurate credit predictions with 95% accuracy.
+                    </p>
+                </div>
+            </div>
+            
+            <div class="col-lg-4 col-md-6">
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-bolt"></i>
+                    </div>
+                    <h3 class="feature-title">Instant Results</h3>
+                    <p class="feature-text">
+                        Get real-time credit score predictions and loan approval assessments within seconds, not days.
+                    </p>
+                </div>
+            </div>
+            
+            <div class="col-lg-4 col-md-6">
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-shield-alt"></i>
+                    </div>
+                    <h3 class="feature-title">Bank-Level Security</h3>
+                    <p class="feature-text">
+                        Your financial data is encrypted and protected with enterprise-grade security.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Benefits Section -->
+<!-- Benefits Section -->
+<section class="benefits-section">
+    <!-- Floating Elements -->
+    <div class="benefit-floating"></div>
+    <div class="benefit-floating"></div>
+    
+    <div class="container">
+        <h2 class="section-title">Your Advantages</h2>
+        <p class="section-subtitle">
+            Experience exclusive benefits with our AI-powered credit assessment platform
+        </p>
+        
+        <div class="row g-4">
+            <div class="col-lg-3 col-md-6">
+                <div class="benefit-card">
+                    <div class="benefit-number">01</div>
+                    <div class="benefit-icon">
+                        <i class="fas fa-rupee-sign"></i>
+                    </div>
+                    <h4 class="benefit-title">Completely Free</h4>
+                    <p class="benefit-text">
+                        Get accurate credit score predictions absolutely free with no hidden charges or subscription fees
+                    </p>
+                </div>
+            </div>
+            
+            <div class="col-lg-3 col-md-6">
+                <div class="benefit-card">
+                    <div class="benefit-number">02</div>
+                    <div class="benefit-icon">
+                        <i class="fas fa-chart-line"></i>
+                    </div>
+                    <h4 class="benefit-title">No Credit Impact</h4>
+                    <p class="benefit-text">
+                        Soft credit checks that don't affect your score - check your creditworthiness anytime
+                    </p>
+                </div>
+            </div>
+            
+            <div class="col-lg-3 col-md-6">
+                <div class="benefit-card">
+                    <div class="benefit-number">03</div>
+                    <div class="benefit-icon">
+                        <i class="fas fa-lightbulb"></i>
+                    </div>
+                    <h4 class="benefit-title">Smart Insights</h4>
+                    <p class="benefit-text">
+                        Receive personalized recommendations and actionable tips to improve your financial health
+                    </p>
+                </div>
+            </div>
+            
+            <div class="col-lg-3 col-md-6">
+                <div class="benefit-card">
+                    <div class="benefit-number">04</div>
+                    <div class="benefit-icon">
+                        <i class="fas fa-rocket"></i>
+                    </div>
+                    <h4 class="benefit-title">Quick & Easy</h4>
+                    <p class="benefit-text">
+                        Simple, intuitive process that takes just minutes - no complex paperwork required
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- How It Works Section -->
+<section class="process-section">
+    <div class="container">
+        <h2 class="section-title">How It Works</h2>
+        <p class="section-subtitle">
+            Get your credit score prediction in just 4 simple steps
+        </p>
+        
+        <div class="process-container">
+            <div class="process-line d-none d-lg-block"></div>
+            
+            <div class="row">
+                <div class="col-lg-3 col-md-6">
+                    <div class="process-step">
+                        <div class="step-number">1</div>
+                        <div class="step-icon">
+                            <i class="fas fa-user-plus"></i>
+                        </div>
+                        <h4 class="step-title">Create Account</h4>
+                        <p class="step-text">Quick registration with basic information</p>
+                    </div>
+                </div>
+                
+                <div class="col-lg-3 col-md-6">
+                    <div class="process-step">
+                        <div class="step-number">2</div>
+                        <div class="step-icon">
+                            <i class="fas fa-edit"></i>
+                        </div>
+                        <h4 class="step-title">Fill Details</h4>
+                        <p class="step-text">Enter financial and personal information</p>
+                    </div>
+                </div>
+                
+                <div class="col-lg-3 col-md-6">
+                    <div class="process-step">
+                        <div class="step-number">3</div>
+                        <div class="step-icon">
+                            <i class="fas fa-brain"></i>
+                        </div>
+                        <h4 class="step-title">AI Analysis</h4>
+                        <p class="step-text">Advanced ML model analyzes creditworthiness</p>
+                    </div>
+                </div>
+                
+                <div class="col-lg-3 col-md-6">
+                    <div class="process-step">
+                        <div class="step-number">4</div>
+                        <div class="step-icon">
+                            <i class="fas fa-chart-line"></i>
+                        </div>
+                        <h4 class="step-title">Get Results</h4>
+                        <p class="step-text">Instant credit score and recommendations</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- CTA Section -->
+<section class="cta-section">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <div class="cta-card">
+                    <h2 class="cta-title">Ready to Check Your Credit Score?</h2>
+                    <p class="cta-text">
+                        Join thousands of users who have improved their financial health with our AI-powered platform. 
+                        Take control of your financial future today.
+                    </p>
+                    <a href="{% url 'register' %}" class="btn btn-cta">
+                        <i class="fas fa-rocket me-2"></i> Start Now
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Add hover effect to feature cards
+        document.querySelectorAll('.feature-card').forEach(card => {
+            card.addEventListener('mouseenter', function() {
+                this.style.transform = 'translateY(-15px)';
+            });
+            
+            card.addEventListener('mouseleave', function() {
+                this.style.transform = 'translateY(0)';
+            });
+        });
+        
+        // Add hover effect to benefit cards
+        document.querySelectorAll('.benefit-card').forEach(card => {
+            card.addEventListener('mouseenter', function() {
+                this.style.transform = 'translateY(-10px)';
+            });
+            
+            card.addEventListener('mouseleave', function() {
+                this.style.transform = 'translateY(0)';
+            });
+        });
+        
+        // Add typing animation to hero title
+        const heroTitle = document.querySelector('.hero-title');
+        if (heroTitle) {
+            const originalText = heroTitle.textContent;
+            heroTitle.textContent = '';
+            let i = 0;
+            
+            function typeWriter() {
+                if (i < originalText.length) {
+                    heroTitle.textContent += originalText.charAt(i);
+                    i++;
+                    setTimeout(typeWriter, 50);
+                }
+            }
+            
+            // Start typing after a short delay
+            setTimeout(typeWriter, 500);
+        }
+        
+        // Parallax effect for hero section
+        window.addEventListener('scroll', function() {
+            const scrolled = window.pageYOffset;
+            const hero = document.querySelector('.hero-section');
+            if (hero) {
+                const rate = scrolled * -0.5;
+                hero.style.backgroundPosition = 'center ' + rate + 'px';
+            }
+        });
+        
+        // Add ripple effect to all buttons
+        document.querySelectorAll('.btn').forEach(button => {
+            button.addEventListener('click', function(e) {
+                // Create ripple
+                const ripple = document.createElement('span');
+                const rect = this.getBoundingClientRect();
+                const size = Math.max(rect.width, rect.height);
+                const x = e.clientX - rect.left - size / 2;
+                const y = e.clientY - rect.top - size / 2;
+                
+                ripple.style.cssText = `
+                    position: absolute;
+                    border-radius: 50%;
+                    background: rgba(255, 255, 255, 0.7);
+                    transform: scale(0);
+                    animation: ripple 0.6s linear;
+                    width: ${size}px;
+                    height: ${size}px;
+                    top: ${y}px;
+                    left: ${x}px;
+                    pointer-events: none;
+                `;
+                
+                this.appendChild(ripple);
+                
+                // Remove ripple after animation
+                setTimeout(() => {
+                    ripple.remove();
+                }, 600);
+            });
+        });
+        
+        // Add CSS for ripple animation
+        const rippleStyle = document.createElement('style');
+        rippleStyle.textContent = `
+            @keyframes ripple {
+                to {
+                    transform: scale(4);
+                    opacity: 0;
+                }
+            }
+            
+            /* Animation for benefit cards on scroll */
+            @keyframes slideUpFadeIn {
+                from {
+                    opacity: 0;
+                    transform: translateY(30px);
+                }
+                to {
+                    opacity: 1;
+                    transform: translateY(0);
+                }
+            }
+        `;
+        document.head.appendChild(rippleStyle);
+        
+        // Animate process steps on scroll
+        const processSteps = document.querySelectorAll('.process-step');
+        const processObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.animationPlayState = 'running';
+                    entry.target.classList.add('animated');
+                }
+            });
+        }, { threshold: 0.3 });
+        
+        processSteps.forEach(step => processObserver.observe(step));
+        
+        // Animate benefit cards on scroll with staggered delay
+        const benefitCards = document.querySelectorAll('.benefit-card');
+        const benefitObserver = new IntersectionObserver((entries) => {
+            entries.forEach((entry, index) => {
+                if (entry.isIntersecting) {
+                    // Add staggered animation delay
+                    setTimeout(() => {
+                        entry.target.style.animation = 'slideUpFadeIn 0.6s ease forwards';
+                        entry.target.style.opacity = '1';
+                        entry.target.style.transform = 'translateY(0)';
+                    }, index * 100); // 100ms delay between each card
+                }
+            });
+        }, { threshold: 0.2 });
+        
+        // Initialize benefit cards with hidden state
+        benefitCards.forEach((card, index) => {
+            card.style.opacity = '0';
+            card.style.transform = 'translateY(20px)';
+            card.style.animation = 'none';
+            benefitObserver.observe(card);
+        });
+        
+        // Add hover effect to process step icons
+        document.querySelectorAll('.step-icon').forEach(icon => {
+            icon.addEventListener('mouseenter', function() {
+                this.style.transform = 'rotateY(180deg) scale(1.1)';
+            });
+            
+            icon.addEventListener('mouseleave', function() {
+                this.style.transform = 'rotateY(0deg) scale(1)';
+            });
+        });
+        
+        // Add animation to feature cards on scroll
+        const featureCards = document.querySelectorAll('.feature-card');
+        const featureObserver = new IntersectionObserver((entries) => {
+            entries.forEach((entry, index) => {
+                if (entry.isIntersecting) {
+                    setTimeout(() => {
+                        entry.target.style.animation = 'slideUpFadeIn 0.6s ease forwards';
+                        entry.target.style.opacity = '1';
+                        entry.target.style.transform = 'translateY(0)';
+                    }, index * 150);
+                }
+            });
+        }, { threshold: 0.2 });
+        
+        // Initialize feature cards with hidden state
+        featureCards.forEach((card, index) => {
+            card.style.opacity = '0';
+            card.style.transform = 'translateY(20px)';
+            card.style.animation = 'none';
+            featureObserver.observe(card);
+        });
+        
+        // Add click animation to CTA button
+        const ctaButton = document.querySelector('.btn-cta');
+        if (ctaButton) {
+            ctaButton.addEventListener('click', function() {
+                this.classList.add('clicked');
+                setTimeout(() => {
+                    this.classList.remove('clicked');
+                }, 300);
+            });
+        }
+        
+        // Add pulse animation to CTA card periodically
+        const ctaCard = document.querySelector('.cta-card');
+        if (ctaCard) {
+            setInterval(() => {
+                ctaCard.classList.add('pulse');
+                setTimeout(() => {
+                    ctaCard.classList.remove('pulse');
+                }, 1000);
+            }, 5000); // Pulse every 5 seconds
+        }
+        
+        // Add CSS for additional animations
+        const additionalStyles = document.createElement('style');
+        additionalStyles.textContent = `
+            .btn-cta.clicked {
+                transform: scale(0.95) !important;
+            }
+            
+            .cta-card.pulse {
+                animation: pulse 1s ease;
+            }
+            
+            @keyframes pulse {
+                0%, 100% { transform: scale(1); }
+                50% { transform: scale(1.02); }
+            }
+            
+            /* Benefit icon hover effect */
+            .benefit-icon {
+                transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            }
+            
+            .benefit-card:hover .benefit-icon {
+                transform: scale(1.1) rotate(5deg);
+            }
+            
+            /* Benefit title underline animation */
+            .benefit-title::after {
+                transition: width 0.3s ease;
+            }
+            
+            .benefit-card:hover .benefit-title::after {
+                width: 60px;
+            }
+            
+            /* Process step hover effects */
+            .process-step:hover .step-number {
+                background: var(--gradient-primary);
+                color: white;
+                transform: scale(1.1);
+            }
+            
+            /* Smooth transitions for all cards */
+            .feature-card, .benefit-card, .process-step {
+                transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            }
+        `;
+        document.head.appendChild(additionalStyles);
+        
+        // Initialize animations on page load
+        setTimeout(() => {
+            // Trigger scroll event to check initial visibility
+            window.dispatchEvent(new Event('scroll'));
+        }, 100);
+    });
+</script> 
+{% endblock %}

@@ -1,0 +1,108 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block title %}Quick Credit Score Prediction{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h4 class="mb-0">
+                    <i class="fas fa-calculator"></i> Quick Credit Score Prediction
+                </h4>
+            </div>
+            <div class="card-body">
+                <p class="text-muted mb-4">
+                    Fill in the form below to get an instant estimate of your credit score.
+                    This is a preliminary assessment and doesn't require a full application.
+                </p>
+                
+                <form method="post">
+                    {% csrf_token %}
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            {{ form.monthly_income|as_crispy_field }}
+                        </div>
+                        <div class="col-md-6">
+                            {{ form.employment_status|as_crispy_field }}
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            {{ form.education_level|as_crispy_field }}
+                        </div>
+                        <div class="col-md-6">
+                            {{ form.current_debts|as_crispy_field }}
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            {{ form.loan_amount|as_crispy_field }}
+                        </div>
+                        <div class="col-md-6">
+                            {{ form.credit_history_length|as_crispy_field }}
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            {{ form.payment_delays|as_crispy_field }}
+                        </div>
+                    </div>
+                    
+                    <div class="mt-4">
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            <i class="fas fa-bolt"></i> Get Prediction
+                        </button>
+                        <a href="{% url 'dashboard' %}" class="btn btn-outline-secondary">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+        
+        <!-- Information Card -->
+        <div class="card mt-4">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-info-circle"></i> How It Works
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-4">
+                        <div class="text-center mb-3">
+                            <div class="bg-light rounded-circle p-3 d-inline-block">
+                                <i class="fas fa-edit fa-2x text-primary"></i>
+                            </div>
+                            <h6 class="mt-2">Enter Details</h6>
+                            <p class="text-muted small">Fill in your basic financial information</p>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="text-center mb-3">
+                            <div class="bg-light rounded-circle p-3 d-inline-block">
+                                <i class="fas fa-brain fa-2x text-primary"></i>
+                            </div>
+                            <h6 class="mt-2">AI Analysis</h6>
+                            <p class="text-muted small">Our ML model analyzes your creditworthiness</p>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="text-center mb-3">
+                            <div class="bg-light rounded-circle p-3 d-inline-block">
+                                <i class="fas fa-chart-line fa-2x text-primary"></i>
+                            </div>
+                            <h6 class="mt-2">Get Results</h6>
+                            <p class="text-muted small">Receive instant credit score and risk assessment</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

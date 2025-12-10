@@ -1,0 +1,123 @@
+
+/* Smooth scrolling */
+html {
+    scroll-behavior: smooth;
+}
+
+/* Custom button styles */
+.btn-primary {
+    background: linear-gradient(135deg, #1a237e, #283593);
+    border: none;
+    transition: all 0.3s ease;
+}
+
+.btn-primary:hover {
+    background: linear-gradient(135deg, #283593, #1a237e);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+}
+
+/* Card hover effects */
+.card {
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+}
+
+/* Status badges */
+.status-badge {
+    padding: 0.25em 0.8em;
+    border-radius: 20px;
+    font-size: 0.85em;
+    font-weight: 500;
+}
+
+.status-draft {
+    background-color: #6c757d;
+    color: white;
+}
+
+.status-submitted {
+    background-color: #0dcaf0;
+    color: white;
+}
+
+.status-processing {
+    background-color: #ffc107;
+    color: black;
+}
+
+.status-approved {
+    background-color: #198754;
+    color: white;
+}
+
+.status-rejected {
+    background-color: #dc3545;
+    color: white;
+}
+
+/* Risk level indicators */
+.risk-low {
+    border-left: 4px solid #198754;
+}
+
+.risk-medium {
+    border-left: 4px solid #ffc107;
+}
+
+.risk-high {
+    border-left: 4px solid #dc3545;
+}
+
+/* Form styles */
+.form-control:focus {
+    border-color: #3f51b5;
+    box-shadow: 0 0 0 0.25rem rgba(63, 81, 181, 0.25);
+}
+
+/* Table styles */
+.table-hover tbody tr:hover {
+    background-color: rgba(63, 81, 181, 0.05);
+}
+
+/* Sidebar styles */
+.sidebar {
+    background: linear-gradient(180deg, #ffffff 0%, #f8f9fa 100%);
+}
+
+.sidebar .nav-link {
+    color: #495057;
+    padding: 0.75rem 1rem;
+    border-radius: 0.375rem;
+    margin-bottom: 0.25rem;
+}
+
+.sidebar .nav-link:hover {
+    background-color: rgba(63, 81, 181, 0.1);
+    color: #1a237e;
+}
+
+.sidebar .nav-link.active {
+    background-color: #3f51b5;
+    color: white;
+}
+
+/* Progress bar for credit score */
+.progress-bar-gradient {
+    background: linear-gradient(90deg, #dc3545, #ffc107, #0dcaf0, #198754, #0d6efd);
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    .display-4 {
+        font-size: 2.5rem;
+    }
+    
+    .display-1 {
+        font-size: 4rem;
+    }
+}

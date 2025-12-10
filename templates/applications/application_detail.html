@@ -1,0 +1,380 @@
+{% extends 'base.html' %}
+
+{% block title %}Application Details - Credit Score Prediction{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <!-- Application Header -->
+        <div class="card mb-3">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h4 class="mb-1">Application: {{ application.full_name }}</h4>
+                    </div>
+                    <div>
+                        <span class="status-badge status-{{ application.status }} fs-5">
+                            {{ application.get_status_display }}
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="row">
+            <!-- Application Details -->
+            <div class="col-md-8">
+                <div class="card mb-3">
+                    <div class="card-header">
+                        <h5 class="mb-0">
+                            <i class="fas fa-info-circle"></i> Application Details
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <table class="table table-borderless">
+                                    <tr>
+                                        <th>Full Name:</th>
+                                        <td>{{ application.full_name }}</td>
+                                    </tr>
+                                    <tr>
+                                        <th>Email:</th>
+                                        <td>{{ application.email }}</td>
+                                    </tr>
+                                    <tr>
+                                        <th>Phone:</th>
+                                        <td>{{ application.phone }}</td>
+                                    </tr>
+                                    <tr>
+                                        <th>Date of Birth:</th>
+                                        <td>{{ application.date_of_birth }}</td>
+                                    </tr>
+                                    <tr>
+                                        <th>Marital Status:</th>
+                                        <td>{{ application.get_marital_status_display }}</td>
+                                    </tr>
+                                </table>
+                            </div>
+                            <div class="col-md-6">
+                                <table class="table table-borderless">
+                                    <tr>
+                                        <th>Loan Purpose:</th>
+                                        <td>{{ application.get_loan_purpose_display }}</td>
+                                    </tr>
+                                    <tr>
+                                        <th>Loan Amount:</th>
+                                        <td>Rs.{{ application.loan_amount }}</td>
+                                    </tr>
+                                    <tr>
+                                        <th>Loan Term:</th>
+                                        <td>{{ application.loan_term }} months</td>
+                                    </tr>
+                                    <tr>
+                                        <th>Education Level:</th>
+                                        <td>{{ application.get_education_level_display }}</td>
+                                    </tr>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Financial Information -->
+                <div class="card mb-3">
+                    <div class="card-header">
+                        <h5 class="mb-0">
+                            <i class="fas fa-money-bill-wave"></i> Financial Information
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-4 text-center">
+                                <div class="display-7 text-primary">Rs.{{ application.monthly_income }}</div>
+                                <p class="text-muted">Monthly Income</p>
+                            </div>
+                            <div class="col-md-4 text-center">
+                                <div class="display-7 text-warning">Rs.{{ application.current_debts }}</div>
+                                <p class="text-muted">Current Debts</p>
+                            </div>
+                            <div class="col-md-4 text-center">
+                                <div class="display-7 text-success">Rs.{{ application.savings_balance }}</div>
+                                <p class="text-muted">Savings Balance</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Prediction Results -->
+            <div class="col-md-4">
+                {% if prediction %}
+                <div class="card mb-3">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="mb-0">
+                            <i class="fas fa-robot"></i> AI Prediction
+                        </h5>
+                    </div>
+                    <div class="card-body text-center">
+                        <div class="display-1 fw-bold {% if prediction.predicted_score >= 750 %}text-success{% elif prediction.predicted_score >= 650 %}text-warning{% else %}text-danger{% endif %}">
+                            {{ prediction.predicted_score }}
+                        </div>
+                        <p class="text-muted">Credit Score</p>
+                        
+                        <div class="mb-3">
+                            <span class="badge bg-{% if prediction.predicted_status == 'approved' %}success{% else %}danger{% endif %} fs-6">
+                                {{ prediction.predicted_status|upper }}
+                            </span>
+                            <div class="small text-muted mt-1">
+                                Confidence: {{ prediction.approval_probability }}%
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <strong>Risk Level:</strong>
+                            <span class="badge {% if prediction.risk_level == 'low' %}bg-success{% elif prediction.risk_level == 'medium' %}bg-warning{% else %}bg-danger{% endif %}">
+                                {{ prediction.risk_level|title }}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Decision Factors -->
+                <div class="card">
+                    <div class="card-header">
+                        <h6 class="mb-0">
+                            <i class="fas fa-list-check"></i> Key Factors
+                        </h6>
+                    </div>
+                    <div class="card-body">
+                        {% if prediction.positive_factors %}
+                        <div class="mb-2">
+                            <strong class="text-success">Positive:</strong>
+                            <ul class="list-unstyled small">
+                                {% for factor in prediction.positive_factors|slice:":3" %}
+                                <li><i class="fas fa-plus-circle text-success"></i> {{ factor }}</li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+                        {% endif %}
+                        
+                        {% if prediction.negative_factors %}
+                        <div class="mb-2">
+                            <strong class="text-danger">To Improve:</strong>
+                            <ul class="list-unstyled small">
+                                {% for factor in prediction.negative_factors|slice:":3" %}
+                                <li><i class="fas fa-minus-circle text-danger"></i> {{ factor }}</li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+                {% else %}
+                <div class="card">
+                    <div class="card-body text-center">
+                        <i class="fas fa-chart-line fa-3x text-muted mb-3"></i>
+                        <h6>No Prediction Yet</h6>
+                        <p class="small text-muted">
+                            Submit this application to get AI-powered credit score prediction.
+                        </p>
+                        {% if application.status == 'draft' %}
+                        <a href="{% url 'submit_application' application.application_id %}" class="btn btn-primary btn-sm">
+                            <i class="fas fa-paper-plane"></i> Submit for Prediction
+                        </a>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        
+        <!-- Actions -->
+        <div class="card">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <a href="{% url 'application_list' %}" class="btn btn-outline-secondary">
+                        <i class="fas fa-arrow-left"></i> Back to List
+                    </a>
+                    
+                    {% if application.status == 'draft' %}
+                    <div>
+                        <a href="{% url 'apply_loan' %}?edit={{ application.application_id }}" class="btn btn-warning">
+                            <i class="fas fa-edit"></i> Edit
+                        </a>
+                        <a href="{% url 'submit_application' application.application_id %}" class="btn btn-success">
+                            <i class="fas fa-paper-plane"></i> Submit Application
+                        </a>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<!-- Document Upload Section -->
+{% if application.status == 'document_requested' %}
+<div class="card mb-4 border-warning">
+    <div class="card-header bg-warning text-white">
+        <h5 class="mb-0">
+            <i class="fas fa-file-upload me-2"></i>Upload Required Documents
+        </h5>
+    </div>
+    <div class="card-body">
+        <div class="alert alert-info">
+            <i class="fas fa-info-circle me-2"></i>
+            <strong>Action Required:</strong> The bank officer has requested additional documents for your application.
+            Please upload the required documents below.
+        </div>
+        
+        <!-- Display any document request notes -->
+        {% if application.notes.exists %}
+        <div class="mb-3">
+            <h6>Document Request Details:</h6>
+            <div class="alert alert-light border">
+                {% for note in application.notes.all %}
+                    {% if note.note_type == 'document_request' %}
+                        <p class="mb-1">
+                            <i class="fas fa-file-alt me-2"></i>
+                            {{ note.note }}
+                            <small class="text-muted d-block">{{ note.created_at|date:"F j, Y" }}</small>
+                        </p>
+                    {% endif %}
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+        
+        <!-- Document Upload Form -->
+        <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            <input type="hidden" name="upload_document" value="true">
+            
+            <div class="row">
+                <div class="col-md-4">
+                    <div class="mb-3">
+                        <label class="form-label">Document Type *</label>
+                        {{ document_form.document_type }}
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="mb-3">
+                        <label class="form-label">Document Name *</label>
+                        {{ document_form.document_name }}
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="mb-3">
+                        <label class="form-label">Upload File *</label>
+                        {{ document_form.document_file }}
+                        <small class="form-text text-muted">Allowed: PDF, PNG, JPG (Max 5MB)</small>
+                    </div>
+                </div>
+            </div>
+            
+            <button type="submit" class="btn btn-primary">
+                <i class="fas fa-upload me-2"></i>Upload Document
+            </button>
+        </form>
+        
+        <!-- Already Uploaded Documents -->
+        {% if documents %}
+        <hr class="my-4">
+        <h6>Uploaded Documents:</h6>
+        <div class="table-responsive">
+            <table class="table table-sm">
+                <thead>
+                    <tr>
+                        <th>Document Name</th>
+                        <th>Type</th>
+                        <th>Uploaded</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for doc in documents %}
+                    <tr>
+                        <td>{{ doc.document_name }}</td>
+                        <td>{{ doc.get_document_type_display }}</td>
+                        <td>{{ doc.uploaded_at|date:"M d, Y" }}</td>
+                        <td>
+                            {% if doc.verified %}
+                                <span class="badge bg-success">Verified</span>
+                            {% else %}
+                                <span class="badge bg-warning">Pending</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <a href="{{ doc.document_file.url }}" target="_blank" class="btn btn-sm btn-outline-primary">
+                                <i class="fas fa-eye"></i> View
+                            </a>
+                            <form method="post" action="{% url 'delete_document' doc.id %}" class="d-inline">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-sm btn-outline-danger" onclick="return confirm('Delete this document?')">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endif %}
+
+<!-- Add this section to show documents for all statuses (not just document_requested) -->
+{% if documents and application.status != 'document_requested' %}
+<div class="card mb-4">
+    <div class="card-header bg-light">
+        <h5 class="mb-0">
+            <i class="fas fa-folder me-2"></i>Application Documents
+        </h5>
+    </div>
+    <div class="card-body">
+        {% if documents %}
+        <div class="table-responsive">
+            <table class="table table-sm">
+                <thead>
+                    <tr>
+                        <th>Document Name</th>
+                        <th>Type</th>
+                        <th>Uploaded</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for doc in documents %}
+                    <tr>
+                        <td>
+                            <a href="{{ doc.document_file.url }}" target="_blank">
+                                <i class="fas fa-file me-1"></i> {{ doc.document_name }}
+                            </a>
+                        </td>
+                        <td>{{ doc.get_document_type_display }}</td>
+                        <td>{{ doc.uploaded_at|date:"M d, Y" }}</td>
+                        <td>
+                            {% if doc.verified %}
+                                <span class="badge bg-success">Verified</span>
+                            {% else %}
+                                <span class="badge bg-warning">Pending Review</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p class="text-muted mb-0">No documents uploaded yet.</p>
+        {% endif %}
+    </div>
+</div>
+{% endif %}
+
+{% endblock %}

@@ -1,0 +1,392 @@
+{% extends 'base.html' %}
+
+{% block title %}Review Application - Credit Score Prediction{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Application Header -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h4 class="mb-1">Review Application: {{ application.full_name }}</h4>
+                    <p class="text-muted mb-0">
+                        ID: {{ application.application_id }} | 
+                        Applied: {{ application.created_at|date:"M d, Y" }}
+                    </p>
+                </div>
+                <div>
+                    <span class="status-badge status-{{ application.status }} fs-5">
+                        {{ application.get_status_display }}
+                    </span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Left Column: Application Details -->
+        <div class="col-md-8">
+            <!-- AI Prediction Summary -->
+            {% if prediction %}
+            <div class="card mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-robot"></i> AI Recommendation
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-3 text-center">
+                            <div class="display-6 fw-bold {% if prediction.predicted_score >= 750 %}text-success{% elif prediction.predicted_score >= 650 %}text-warning{% else %}text-danger{% endif %}">
+                                {{ prediction.predicted_score }}
+                            </div>
+                            <p class="text-muted">Credit Score</p>
+                        </div>
+                        <div class="col-md-3 text-center">
+                            <div class="display-6 fw-bold">
+                                {{ prediction.approval_probability }}%
+                            </div>
+                            <p class="text-muted">Approval Probability</p>
+                        </div>
+                        <div class="col-md-3 text-center">
+                            <div class="display-7 fw-bold text-uppercase">
+                                <span class="badge {% if prediction.risk_level == 'low' %}bg-success{% elif prediction.risk_level == 'medium' %}bg-warning{% else %}bg-danger{% endif %} p-3">
+                                    {{ prediction.risk_level }}
+                                </span>
+                            </div>
+                            <p class="text-muted">Risk Level</p>
+                        </div>
+                        <div class="col-md-3 text-center">
+                            <div class="display-7 fw-bold">
+                                <span class="badge {% if prediction.predicted_status == 'approved' %}bg-success{% else %}bg-danger{% endif %} p-3">
+                                    {{ prediction.predicted_status|upper }}
+                                </span>
+                            </div>
+                            <p class="text-muted">AI Recommendation</p>
+                        </div>
+                    </div>
+                    
+                    <!-- Key Factors -->
+                    {% if prediction.positive_factors or prediction.negative_factors %}
+                    <div class="mt-4">
+                        <h6>Decision Factors:</h6>
+                        <div class="row">
+                            {% if prediction.positive_factors %}
+                            <div class="col-md-6">
+                                <div class="card border-success">
+                                    <div class="card-header bg-success text-white">
+                                        <i class="fas fa-thumbs-up"></i> Strengths
+                                    </div>
+                                    <div class="card-body">
+                                        <ul class="mb-0">
+                                            {% for factor in prediction.positive_factors %}
+                                            <li>{{ factor }}</li>
+                                            {% endfor %}
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endif %}
+                            
+                            {% if prediction.negative_factors %}
+                            <div class="col-md-6">
+                                <div class="card border-danger">
+                                    <div class="card-header bg-danger text-white">
+                                        <i class="fas fa-thumbs-down"></i> Concerns
+                                    </div>
+                                    <div class="card-body">
+                                        <ul class="mb-0">
+                                            {% for factor in prediction.negative_factors %}
+                                            <li>{{ factor }}</li>
+                                            {% endfor %}
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Application Details -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-file-alt"></i> Application Details
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <!-- Add tab navigation for different sections -->
+                    <ul class="nav nav-tabs" id="applicationTabs" role="tablist">
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#personal" type="button">
+                                Personal
+                            </button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" data-bs-toggle="tab" data-bs-target="#financial" type="button">
+                                Financial
+                            </button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" data-bs-toggle="tab" data-bs-target="#employment" type="button">
+                                Employment
+                            </button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" data-bs-toggle="tab" data-bs-target="#loan" type="button">
+                                Loan Details
+                            </button>
+                        </li>
+                    </ul>
+                    
+                    <div class="tab-content mt-3" id="applicationTabsContent">
+                        <!-- Personal Tab -->
+                        <div class="tab-pane fade show active" id="personal">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <table class="table table-borderless">
+                                        <tr><th>Full Name:</th><td>{{ application.full_name }}</td></tr>
+                                        <tr><th>Email:</th><td>{{ application.email }}</td></tr>
+                                        <tr><th>Phone:</th><td>{{ application.phone }}</td></tr>
+                                        <tr><th>Date of Birth:</th><td>{{ application.date_of_birth }}</td></tr>
+                                    </table>
+                                </div>
+                                <div class="col-md-6">
+                                    <table class="table table-borderless">
+                                        <tr><th>Marital Status:</th><td>{{ application.get_marital_status_display }}</td></tr>
+                                        <tr><th>Education:</th><td>{{ application.get_education_level_display }}</td></tr>
+                                        <tr><th>Address:</th><td>{{ application.address|linebreaks }}</td></tr>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Financial Tab -->
+                        <div class="tab-pane fade" id="financial">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <table class="table table-borderless">
+                                        <tr><th>Monthly Income:</th><td>Rs.{{ application.monthly_income }}</td></tr>
+                                        <tr><th>Monthly Expenses:</th><td>Rs.{{ application.monthly_expenses }}</td></tr>
+                                        <tr><th>Savings Balance:</th><td>Rs.{{ application.savings_balance }}</td></tr>
+                                        <tr><th>Current Debts:</th><td>Rs.{{ application.current_debts }}</td></tr>
+                                    </table>
+                                </div>
+                                <div class="col-md-6">
+                                    <table class="table table-borderless">
+                                        <tr><th>Credit Cards:</th><td>{{ application.credit_card_count }}</td></tr>
+                                        <tr><th>Credit History:</th><td>{{ application.credit_history_length }} months</td></tr>
+                                        <tr><th>Payment Delays:</th><td>{{ application.payment_delays }}</td></tr>
+                                        <tr><th>Default History:</th><td>{{ application.default_history|yesno:"Yes,No" }}</td></tr>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Employment Tab -->
+                        <div class="tab-pane fade" id="employment">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <table class="table table-borderless">
+                                        <tr><th>Employment Status:</th><td>{{ application.get_employment_status_display }}</td></tr>
+                                        <tr><th>Company Name:</th><td>{{ application.company_name|default:"Not provided" }}</td></tr>
+                                        <tr><th>Job Title:</th><td>{{ application.job_title|default:"Not provided" }}</td></tr>
+                                    </table>
+                                </div>
+                                <div class="col-md-6">
+                                    <table class="table table-borderless">
+                                        <tr><th>Employment Duration:</th><td>{{ application.employment_duration }} months</td></tr>
+                                        <tr><th>Debt-to-Income:</th><td>{{ application.debt_to_income_ratio|default:"N/A" }}%</td></tr>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Loan Details Tab -->
+                        <div class="tab-pane fade" id="loan">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <table class="table table-borderless">
+                                        <tr><th>Loan Purpose:</th><td>{{ application.get_loan_purpose_display }}</td></tr>
+                                        <tr><th>Loan Amount:</th><td>Rs.{{ application.loan_amount }}</td></tr>
+                                        <tr><th>Loan Term:</th><td>{{ application.loan_term }} months</td></tr>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+
+<!-- Documents Button -->
+<div class="mb-3">
+    <a href="{% url 'view_documents' application.application_id %}" class="btn btn-info">
+        <i class="fas fa-folder-open me-2"></i>View Documents 
+        {% if application.documents.count > 0 %}
+        <span class="badge bg-white text-info ms-1">{{ application.documents.count }}</span>
+        {% endif %}
+    </a>
+</div>
+
+            <!-- Notes Section -->
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-comments"></i> Notes & Comments
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <!-- Add Note Form -->
+                    <form method="post" class="mb-4">
+                        {% csrf_token %}
+                        <div class="mb-3">
+                            <label for="note" class="form-label">Add Note</label>
+                            <textarea name="note" id="note" class="form-control" rows="3" placeholder="Add your comments or observations..."></textarea>
+                        </div>
+                        <button type="submit" name="action" value="add_note" class="btn btn-primary">
+                            <i class="fas fa-plus"></i> Add Note
+                        </button>
+                    </form>
+                    
+                    <!-- Existing Notes -->
+                    {% if notes %}
+                    <div class="timeline">
+                        {% for note in notes %}
+                        <div class="timeline-item mb-3">
+                            <div class="card {% if note.note_type == 'approval_note' %}border-success{% elif note.note_type == 'rejection_note' %}border-danger{% else %}border-info{% endif %}">
+                                <div class="card-header">
+                                    <div class="d-flex justify-content-between">
+                                        <div>
+                                            <strong>{{ note.officer.username }}</strong>
+                                            <span class="badge bg-secondary">{{ note.get_note_type_display }}</span>
+                                        </div>
+                                        <small class="text-muted">{{ note.created_at|date:"M d, Y H:i" }}</small>
+                                    </div>
+                                </div>
+                                <div class="card-body">
+                                    {{ note.note|linebreaks }}
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <div class="text-center py-4">
+                        <i class="fas fa-comment-slash fa-2x text-muted mb-3"></i>
+                        <p class="text-muted">No notes yet. Add the first note.</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Column: Actions & Similar Apps -->
+        <div class="col-md-4">
+            <!-- Action Panel -->
+            <div class="card mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-cogs"></i> Actions
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <!-- Approve Form -->
+                    <form method="post" class="mb-3">
+                        {% csrf_token %}
+                        <div class="mb-3">
+                            <label class="form-label">Approval Note (Optional)</label>
+                            <textarea name="note" class="form-control" rows="2" placeholder="Add note for approval..."></textarea>
+                        </div>
+                        <button type="submit" name="action" value="approve" class="btn btn-success w-100 mb-2">
+                            <i class="fas fa-check-circle"></i> Approve Application
+                        </button>
+                    </form>
+                    
+                    <!-- Reject Form -->
+                    <form method="post" class="mb-3">
+                        {% csrf_token %}
+                        <div class="mb-3">
+                            <label class="form-label">Rejection Note (Required)</label>
+                            <textarea name="note" class="form-control" rows="2" placeholder="Reason for rejection..." required></textarea>
+                        </div>
+                        <button type="submit" name="action" value="reject" class="btn btn-danger w-100 mb-2">
+                            <i class="fas fa-times-circle"></i> Reject Application
+                        </button>
+                    </form>
+                    
+                    <!-- Request Documents -->
+                    <div class="accordion" id="documentAccordion">
+                        <div class="accordion-item">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#documentCollapse">
+                                    <i class="fas fa-file-upload"></i> Request Documents
+                                </button>
+                            </h2>
+                            <div id="documentCollapse" class="accordion-collapse collapse" data-bs-parent="#documentAccordion">
+                                <div class="accordion-body">
+                                    <form method="post">
+                                        {% csrf_token %}
+                                        <div class="mb-3">
+                                            <label class="form-label">Document Type</label>
+                                            <select name="doc_type" class="form-select">
+                                                <option value="income_proof">Income Proof</option>
+                                                <option value="address_proof">Address Proof</option>
+                                                <option value="identity_proof">Identity Proof</option>
+                                                <option value="employment_proof">Employment Proof</option>
+                                                <option value="bank_statements">Bank Statements</option>
+                                                <option value="additional">Additional Documents</option>
+                                            </select>
+                                        </div>
+                                        <button type="submit" name="action" value="request_docs" class="btn btn-warning w-100">
+                                            <i class="fas fa-paper-plane"></i> Send Request
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Similar Applications -->
+            {% if similar_apps %}
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-exchange-alt"></i> Similar Applications
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="list-group">
+                        {% for similar in similar_apps %}
+                        <a href="{% url 'review_application' similar.application_id %}" class="list-group-item list-group-item-action">
+                            <div class="d-flex w-100 justify-content-between">
+                                <h6 class="mb-1">{{ similar.full_name }}</h6>
+                                <small>Rs.{{ similar.loan_amount }}</small>
+                            </div>
+                            <p class="mb-1 small">
+                                {{ similar.get_employment_status_display }} • 
+                                {{ similar.get_education_level_display }}
+                            </p>
+                            <small class="text-muted">
+                                Applied: {{ similar.created_at|date:"M d" }}
+                                {% if similar.prediction %}
+                                • Score: {{ similar.prediction.predicted_score }}
+                                {% endif %}
+                            </small>
+                        </a>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,338 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block title %}Professional Credit Score Prediction{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <!-- Header -->
+            <div class="card mb-4">
+                <div class="card-body text-center bg-gradient-primary text-white py-4 rounded">
+                    <h1 class="display-5 fw-bold">
+                        <i class="fas fa-chart-line me-2"></i>AI Credit Score Prediction
+                    </h1>
+                    <p class="lead mb-0">
+                        Get an accurate credit score prediction using our advanced AI algorithms
+                    </p>
+                </div>
+            </div>
+
+            <!-- User Info Card -->
+            <div class="card mb-4">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">
+                        <i class="fas fa-user-circle me-2"></i>Your Profile Information
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-3">
+                            <div class="info-box">
+                                <div class="info-label">Age</div>
+                                <div class="info-value">{{ user.get_age|default:"N/A" }} years</div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="info-box">
+                                <div class="info-label">Employment Status</div>
+                                <div class="info-value">{{ user.get_employment_status_display }}</div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="info-box">
+                                <div class="info-label">Member Since</div>
+                                <div class="info-value">{{ user.date_joined|date:"M Y" }}</div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="info-box">
+                                <div class="info-label">Credit Check</div>
+                                <div class="info-value text-success">Ready</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Prediction Form -->
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0">
+                        <i class="fas fa-calculator me-2"></i>Credit Assessment Form
+                    </h4>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle me-2"></i>
+                        <strong>Note:</strong> Fields marked with <span class="text-danger">*</span> are required. 
+                        Provide accurate information for precise credit scoring.
+                    </div>
+
+                    <form method="post" id="predictionForm">
+                        {% csrf_token %}
+
+                        <!-- Section 1: Financial Information -->
+                        <div class="section-card mb-4">
+                            <h5 class="section-title">
+                                <i class="fas fa-money-bill-wave me-2"></i>Financial Information
+                            </h5>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    {{ form.monthly_income|as_crispy_field }}
+                                </div>
+                                <div class="col-md-6">
+                                    {{ form.savings_balance|as_crispy_field }}
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    {{ form.current_debts|as_crispy_field }}
+                                </div>
+                                <div class="col-md-6">
+                                    {{ form.loan_amount|as_crispy_field }}
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Section 2: Employment Details (Dynamic) -->
+<!-- Section 2: Employment Details (Dynamic) -->
+<div class="section-card mb-4">
+    <h5 class="section-title">
+        <i class="fas fa-briefcase me-2"></i>Employment Details
+    </h5>
+    
+    <!-- Employment Status Indicator (Display only, not input) -->
+    <div class="row mb-3">
+        <div class="col-md-12">
+            <div class="alert alert-info p-3">
+                <i class="fas fa-user-tie me-2"></i>
+                <strong>Current Status:</strong> 
+                <span class="badge bg-primary">{{ user.get_employment_status_display }}</span>
+            </div>
+        </div>
+    </div>
+    
+    {% if user.employment_status == 'employed' %}
+        <!-- Employed User Fields -->
+        <div class="row">
+            <div class="col-md-6">
+                {{ form.company_type|as_crispy_field }}
+            </div>
+            <div class="col-md-6">
+                {{ form.employment_duration|as_crispy_field }}
+            </div>
+        </div>
+        
+    {% elif user.employment_status == 'self_employed' %}
+        <!-- Self-Employed User Fields -->
+        <div class="row">
+            <div class="col-md-6">
+                {{ form.business_type|as_crispy_field }}
+            </div>
+            <div class="col-md-6">
+                {{ form.business_duration|as_crispy_field }}
+            </div>
+        </div>
+        
+    {% elif user.employment_status == 'unemployed' %}
+        <!-- Unemployed User Fields -->
+        <div class="row">
+            <div class="col-md-6">
+                {{ form.unemployment_duration|as_crispy_field }}
+            </div>
+            <div class="col-md-6">
+                {{ form.income_source|as_crispy_field }}
+            </div>
+        </div>
+        
+    {% elif user.employment_status == 'retired' %}
+        <!-- Retired User Fields -->
+        <div class="row">
+            <div class="col-md-6">
+                {{ form.pension_amount|as_crispy_field }}
+            </div>
+            <div class="col-md-6">
+                {{ form.retirement_funds|as_crispy_field }}
+            </div>
+        </div>
+    {% endif %}
+    
+    <!-- Hidden employment fields -->
+    {{ form.employment_status }}
+    {{ form.age }}
+    {% if user.employment_status != 'employed' and form.company_type %}
+        {{ form.company_type }}
+    {% endif %}
+</div>
+
+                        <!-- Section 3: Credit History -->
+                        <div class="section-card mb-4">
+                            <h5 class="section-title">
+                                <i class="fas fa-history me-2"></i>Credit History
+                            </h5>
+                            <div class="row">
+                                <div class="col-md-4">
+                                    {{ form.credit_history_length|as_crispy_field }}
+                                </div>
+                                <div class="col-md-4">
+                                    {{ form.payment_delays|as_crispy_field }}
+                                </div>
+                                <div class="col-md-4">
+                                    {{ form.credit_card_count|as_crispy_field }}
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    {{ form.has_default_history|as_crispy_field }}
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Section 4: Loan Details -->
+                        <div class="section-card mb-4">
+                            <h5 class="section-title">
+                                <i class="fas fa-hand-holding-usd me-2"></i>Loan Details
+                            </h5>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    {{ form.loan_purpose|as_crispy_field }}
+                                </div>
+                                <div class="col-md-6">
+                                    {{ form.loan_term|as_crispy_field }}
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Submit Button -->
+                        <div class="text-center mt-4">
+                            <button type="submit" class="btn btn-primary btn-lg px-5 py-3">
+                                <i class="fas fa-brain me-2"></i>Calculate Credit Score
+                            </button>
+                            <p class="text-muted mt-2 small">
+                                <i class="fas fa-shield-alt me-1"></i>
+                                Your information is secure and encrypted
+                            </p>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Information Card -->
+            <div class="card mt-4">
+                <div class="card-body">
+                    <h6>
+                        <i class="fas fa-lightbulb me-2"></i>How Credit Score is Calculated
+                    </h6>
+                    <div class="row">
+                        <div class="col-md-3">
+                            <div class="text-center p-3">
+                                <div class="metric-circle bg-primary">
+                                    <i class="fas fa-money-bill-alt fa-2x text-white"></i>
+                                </div>
+                                <h6 class="mt-2">Income Stability</h6>
+                                <p class="small text-muted">25% weight</p>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="text-center p-3">
+                                <div class="metric-circle bg-success">
+                                    <i class="fas fa-chart-line fa-2x text-white"></i>
+                                </div>
+                                <h6 class="mt-2">Debt Management</h6>
+                                <p class="small text-muted">20% weight</p>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="text-center p-3">
+                                <div class="metric-circle bg-warning">
+                                    <i class="fas fa-briefcase fa-2x text-white"></i>
+                                </div>
+                                <h6 class="mt-2">Employment Status</h6>
+                                <p class="small text-muted">18% weight</p>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="text-center p-3">
+                                <div class="metric-circle bg-info">
+                                    <i class="fas fa-history fa-2x text-white"></i>
+                                </div>
+                                <h6 class="mt-2">Credit History</h6>
+                                <p class="small text-muted">15% weight</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.bg-gradient-primary {
+    background: linear-gradient(135deg, #1a237e 0%, #283593 100%);
+}
+
+.info-box {
+    text-align: center;
+    padding: 15px;
+    border: 1px solid #e0e0e0;
+    border-radius: 8px;
+    background: #f8f9fa;
+}
+
+.info-label {
+    font-size: 0.85rem;
+    color: #6c757d;
+    margin-bottom: 5px;
+}
+
+.info-value {
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: #1a237e;
+}
+
+.section-card {
+    background: #f8f9fa;
+    padding: 20px;
+    border-radius: 10px;
+    border-left: 4px solid #3f51b5;
+}
+
+.section-title {
+    color: #1a237e;
+    border-bottom: 2px solid #e0e0e0;
+    padding-bottom: 10px;
+    margin-bottom: 20px;
+}
+
+.metric-circle {
+    width: 70px;
+    height: 70px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto;
+}
+
+.form-control:focus {
+    border-color: #3f51b5;
+    box-shadow: 0 0 0 0.2rem rgba(63, 81, 181, 0.25);
+}
+
+.btn-primary {
+    background: linear-gradient(135deg, #3f51b5 0%, #1a237e 100%);
+    border: none;
+    font-weight: 500;
+}
+
+.btn-primary:hover {
+    background: linear-gradient(135deg, #1a237e 0%, #283593 100%);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+}
+</style>
+{% endblock %}
